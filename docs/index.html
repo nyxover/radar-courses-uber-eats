@@ -2,230 +2,460 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Radar courses Uber Eats — GO / LIMITE / REFUSE</title>
-<meta name="description" content="Estime le prix et la rentabilité réelle d'une course Uber Eats avant de l'accepter : verdict GO / LIMITE / REFUSE en net par heure, barre approche restaurant / livraison client, carburant automatique autour de Douai.">
+<meta name="description" content="Estime le prix et la rentabilité réelle d'une course Uber Eats avant de l'accepter : verdict GO / LIMITE / REFUSE en net par heure, barre approche restaurant / livraison client, carburant automatique autour de Douai, historique et calibration sur tes vraies courses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b0f0c; --panel:#131a15; --panel2:#0f1511; --line:#243128;
-  --txt:#e8f2ea; --muted:#9db3a4; --accent:#06c167; --accent-dark:#04240f;
-  --amber:#ffb020; --red:#ff4d3d; --blue:#4da3ff;
-  --radius:16px;
+  color-scheme:light dark;
+  --bg:#eef3ee; --surface:#ffffff; --surface2:#e2ebe2; --text:#12201a; --dim:#5b6f62;
+  --border:#c9d8ca; --accent:#06c167; --accent-dark:#04854a; --on-accent:#ffffff;
+  --amber:#b97a00; --amber-bg:#fdf0d3; --red:#d92d20; --red-bg:#fde3e0; --green-bg:#d9f5e6;
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b0f0c; --surface:#131a15; --surface2:#1a241c; --text:#eaf5ee; --dim:#9db3a6;
+    --border:#26332a; --accent:#06c167; --accent-dark:#06c167; --on-accent:#04150b;
+    --amber:#ffb020; --amber-bg:#2b2110; --red:#ff6b5e; --red-bg:#2e1614; --green-bg:#0f2a1b;
+  }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#16301f 0,var(--bg) 60%);color:var(--txt);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-header{text-align:center;padding:18px 0 6px}
-h1{margin:0;font-size:clamp(1.5rem,5vw,2.3rem);letter-spacing:.5px}
-h1 .dot{color:var(--accent)}
-.sub{color:var(--muted);margin:6px auto 0;max-width:620px;font-size:.95rem}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
-.card h2{margin:0 0 12px;font-size:1.05rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
-input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);
-  background:var(--panel2);color:var(--txt);font-size:1rem}
-input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
-button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-size:.95rem;font-weight:600}
-.btn{background:var(--accent);color:var(--accent-dark)}
-.btn-ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
-.btn-small{padding:7px 12px;font-size:.85rem}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-.seg button{flex:1;background:transparent;color:var(--muted);padding:9px 6px;border-radius:9px}
-.seg button.on{background:var(--accent);color:var(--accent-dark)}
-/* Barre de distance */
-.bar{position:relative;height:54px;border-radius:14px;overflow:hidden;display:flex;border:1px solid var(--line);margin:10px 0 6px}
-.bar .segA{background:linear-gradient(90deg,#0e5c34,#06c167);display:flex;align-items:center;justify-content:center;
-  font-weight:700;font-size:.85rem;color:#eafff2;min-width:0;transition:width .25s;text-align:center;padding:0 4px}
-.bar .segB{background:linear-gradient(90deg,#14508f,#4da3ff);display:flex;align-items:center;justify-content:center;
-  font-weight:700;font-size:.85rem;color:#eaf4ff;min-width:0;transition:width .25s;text-align:center;padding:0 4px}
-.bar-legend{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
-.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-input[type=range]{padding:0;accent-color:var(--accent)}
-/* Verdict */
-.verdict{text-align:center;padding:22px 16px;border-radius:var(--radius);border:2px solid var(--line);margin-top:16px;background:var(--panel)}
-.verdict .word{font-size:clamp(2.2rem,9vw,3.4rem);font-weight:900;letter-spacing:2px;line-height:1}
-.verdict .perh{font-size:1.25rem;font-weight:700;margin-top:6px}
-.verdict .why{color:var(--muted);margin-top:6px;font-size:.92rem}
-.verdict.go{border-color:var(--accent)} .verdict.go .word{color:var(--accent)}
-.verdict.limite{border-color:var(--amber)} .verdict.limite .word{color:var(--amber)}
-.verdict.refuse{border-color:var(--red)} .verdict.refuse .word{color:var(--red)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
-.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.kpi .v{font-size:1.25rem;font-weight:800}
-.kpi .k{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--muted);font-weight:600}
-.del{background:none;color:var(--red);padding:4px 8px;font-size:1rem}
-.note{color:var(--muted);font-size:.85rem}
-.fuel-status{font-size:.85rem;color:var(--muted)}
-.fuel-status b{color:var(--txt)}
-details{margin-top:16px}
-summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8px 0}
-footer{margin-top:28px;color:var(--muted);font-size:.82rem;text-align:center}
-footer a{color:var(--accent)}
-.kofi{display:inline-block;margin-top:14px;padding:10px 20px;border-radius:99px;background:#ff5e5b;
-  color:#fff;font-weight:700;text-decoration:none;font-size:.95rem}
-.kofi:hover,.kofi:focus-visible{background:#ff7a77;outline:2px solid #fff;outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;line-height:1.45}
+.wrap{max-width:768px;margin:0 auto;padding:16px 16px 128px}
+.cond{font-family:"Barlow Condensed","Barlow",system-ui,sans-serif}
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:6px 0 14px}
+header.top h1{margin:0;font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.05;font-weight:700;letter-spacing:.4px}
+header.top h1 .dot{color:var(--accent)}
+header.top p{margin:4px 0 0;color:var(--dim);font-size:.95rem;max-width:520px}
+.kofi{flex-shrink:0;display:inline-block;padding:10px 16px;border-radius:99px;background:#ff5e5b;
+  color:#fff;font-weight:700;text-decoration:none;font-size:.92rem;white-space:nowrap}
+.kofi:hover,.kofi:focus-visible{background:#ff7a77;outline:2px solid var(--text);outline-offset:2px}
+section.card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-top:16px}
+h2.sec{margin:0 0 12px;font-size:1.55rem;font-weight:600;letter-spacing:.6px;text-transform:uppercase;line-height:1.1}
+.muted{color:var(--dim)} .small{font-size:.85rem} .tiny{font-size:.78rem}
+button{cursor:pointer;border:0;font-family:inherit}
+.btn{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--accent);
+  color:var(--on-accent);font-size:1rem;font-weight:700;padding:12px 16px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn2{min-height:48px;border-radius:12px;background:var(--surface2);color:var(--text);
+  font-weight:600;padding:12px 16px;font-size:.95rem}
+.notice{background:var(--surface);border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:.92rem;font-weight:500}
 .hidden{display:none!important}
-@media (max-width:520px){ .bar{height:48px} th,td{padding:7px 3px;font-size:.82rem} }
+/* Verdict */
+.verdict{position:relative;overflow:hidden;border-radius:24px;padding:20px}
+.verdict.go{background:var(--green-bg)} .verdict.limite{background:var(--amber-bg)} .verdict.refuse{background:var(--red-bg)}
+.verdict svg.sweepbg{position:absolute;top:-64px;right:-64px;width:256px;height:256px;opacity:.25;pointer-events:none}
+@keyframes radar-sweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.radar-sweep{animation:radar-sweep 7s linear infinite;transform-origin:100px 100px}
+@media (prefers-reduced-motion:reduce){.radar-sweep{animation:none}}
+.verdict .inner{position:relative}
+.verdict .meta{margin:0;font-size:.88rem;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.verdict .line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px;margin-top:4px}
+.verdict .word{font-size:clamp(3.6rem,16vw,4.6rem);line-height:1;font-weight:700;letter-spacing:1px}
+.verdict.go .word{color:var(--accent-dark)} .verdict.limite .word{color:var(--amber)} .verdict.refuse .word{color:var(--red)}
+.verdict .perh{font-size:clamp(2.2rem,10vw,3rem);line-height:1;font-weight:600}
+.verdict p.desc{margin:8px 0 0;font-size:1rem}
+.verdict p.cible{margin:4px 0 0;font-size:.9rem;color:var(--dim)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center}
+.kpi{background:color-mix(in srgb,var(--surface) 72%,transparent);border-radius:12px;padding:8px}
+.kpi .v{font-size:1.15rem;font-weight:700}
+.kpi .k{font-size:.76rem;color:var(--dim)}
+/* Champs */
+.field{background:var(--surface);border-radius:var(--radius);padding:12px}
+.field.plain{background:transparent;padding:0}
+label.fl{display:block;font-size:.9rem;font-weight:500;margin-bottom:4px}
+label.fl .unit{color:var(--dim)}
+input[type=text],input[type=date],select{width:100%;padding:9px 12px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font-size:1rem;font-family:inherit;min-height:44px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{margin:4px 0 0;font-size:.78rem;color:var(--dim)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2.wide{gap:12px}
+@media (max-width:560px){.grid2.resp{grid-template-columns:1fr}}
+.slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.slider-head label{font-size:.9rem;font-weight:500}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:36px;height:36px;border-radius:9px;background:var(--surface2);
+  color:var(--text);font-size:1.15rem;font-weight:700;line-height:1}
+.stepper .val{min-width:82px;text-align:center;font-weight:700;font-size:1rem}
+.stepper .val.sm{min-width:66px;font-size:.9rem}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--accent);margin:0}
+.seg-label{display:block;font-size:.9rem;font-weight:500;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface2);border-radius:var(--radius);padding:4px}
+.seg button{flex:1;min-height:40px;border-radius:9px;background:transparent;color:var(--dim);
+  font-size:.9rem;font-weight:600;padding:6px 8px;white-space:nowrap}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.seg button.tall{min-height:44px;white-space:normal}
+/* Barre de distance */
+.bar{display:flex;height:28px;border-radius:9px;overflow:hidden;border:1px solid var(--border);margin-top:4px}
+.bar .segA{background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:700;white-space:nowrap;transition:width .15s;overflow:hidden}
+.bar .segB{flex:1;background:var(--surface2);color:var(--text);display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden}
+.bar-note{margin:6px 0 0;font-size:.78rem;color:var(--dim)}
+.dist-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.dist-row .lbl{font-size:.9rem;font-weight:500}
+.dist-row .lbl .tag{font-size:.78rem;font-weight:400;color:var(--dim)}
+/* Détail */
+ul.breakdown{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.breakdown li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:.9rem;color:var(--dim)}
+ul.breakdown li.strong{border-top:1px solid var(--border);padding-top:8px;font-weight:700;color:var(--text)}
+ul.breakdown .neg{color:var(--red)}
+/* Référence */
+.refgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:640px){.refgrid{grid-template-columns:repeat(3,1fr)}}
+.refcard{background:var(--surface2);border-radius:12px;padding:12px}
+.refcard .v{font-size:1.9rem;font-weight:600;line-height:1.1}
+.refcard .k{font-size:.78rem;color:var(--dim)}
+ul.sources{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.sources a{display:inline-block;padding:4px 0;font-size:.9rem;font-weight:500;color:var(--accent-dark);
+  text-decoration:underline;text-underline-offset:2px}
+/* Historique */
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:640px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface2);border-radius:12px;padding:12px}
+.stat .v{font-size:1.9rem;font-weight:600;line-height:1.1}
+.stat .k{font-size:.78rem;color:var(--dim)}
+.calib{background:var(--surface2);border-radius:12px;padding:12px;margin-top:12px}
+label.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;
+  font-size:.9rem;font-weight:500;margin-top:8px}
+label.check input{width:24px;height:24px;accent-color:#06c167;flex-shrink:0}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:8px;
+  border-bottom:1px solid var(--border);padding-top:6px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .barv{width:100%;max-width:44px;border-radius:4px 4px 0 0;background:var(--accent)}
+.chart .barv.neg{background:var(--red);border-radius:0 0 4px 4px;align-self:center}
+.chart-lbls{display:flex;gap:4px;margin-top:4px}
+.chart-lbls span{flex:1;text-align:center;font-size:.68rem;color:var(--dim);min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.courses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.courses li{background:var(--surface);border-radius:var(--radius);padding:12px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+ul.courses .main{font-weight:600}
+ul.courses .sub{font-size:.88rem;color:var(--dim)}
+ul.courses .acts{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+ul.courses .acts button{min-height:36px;border-radius:9px;background:var(--surface2);
+  color:var(--text);font-size:.88rem;font-weight:600;padding:6px 12px}
+ul.courses .acts button.del{color:var(--red)}
+ul.courses .acts button.confirm{background:var(--red);color:#fff;font-weight:700}
+.pos{color:var(--accent-dark)} .negc{color:var(--red)}
+/* Navigation basse, comme la version locale */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);
+  border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav.tabs .in{max-width:768px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;min-height:56px;background:transparent;color:var(--dim);
+  font-size:1.3rem;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+nav.tabs button.on{color:var(--accent-dark)}
+footer{margin-top:28px;color:var(--dim);font-size:.84rem;text-align:center}
+footer a{color:var(--accent-dark);font-weight:600}
+.fuel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.fuel-head .btn2{min-height:44px;flex-shrink:0}
+@media (max-width:420px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .kpi .v{font-size:1rem}
+  header.top{flex-direction:column}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <h1>Radar courses Uber Eats<span class="dot">.</span></h1>
-  <p class="sub">Estime le prix et la rentabilité réelle d'une course avant de l'accepter.
-  Verdict <b>GO / LIMITE / REFUSE</b> en net par heure, attente, frais Uber, cotisations et véhicule retirés.</p>
-  <a class="kofi" href="https://ko-fi.com/nyxover" target="_blank" rel="noopener">☕ Soutenir le projet sur Ko-fi</a>
+<header class="top">
+  <div>
+    <h1 class="cond">Radar courses Uber Eats<span class="dot">.</span></h1>
+    <p>GO, LIMITE ou REFUSE, en net réel par heure, avant d'accepter la course.</p>
+  </div>
+  <a class="kofi" href="https://ko-fi.com/nyxover" target="_blank" rel="noopener">☕ Soutenir sur Ko-fi</a>
 </header>
 
-<section class="card">
-  <h2>Distance de la course</h2>
-  <div class="seg" role="tablist" aria-label="Mode distance">
-    <button id="modeEst" class="on" type="button">Estimation générale</button>
-    <button id="modeReel" type="button">Distances réelles</button>
-  </div>
-  <div style="margin-top:14px">
-    <label for="distTotal">Distance totale (km) — la seule info à la proposition</label>
-    <div class="row">
-      <input id="distTotal" type="number" min="0" step="0.1" value="3.5" style="flex:0 0 120px">
-      <input id="distRange" type="range" min="0.5" max="20" step="0.1" value="3.5" style="flex:1" aria-label="Distance totale">
+<p class="notice hidden" id="notice" role="status"></p>
+
+<!-- ============ Onglet Radar ============ -->
+<main id="tab-radar">
+  <section class="verdict limite" id="verdict" aria-label="Verdict du radar">
+    <svg class="sweepbg" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="90" fill="none" stroke-width="1.5" class="ring"/>
+      <circle cx="100" cy="100" r="65" fill="none" stroke-width="1.5" class="ring"/>
+      <circle cx="100" cy="100" r="40" fill="none" stroke-width="1.5" class="ring"/>
+      <g class="radar-sweep">
+        <path d="M100 100 L100 10 A90 90 0 0 1 163 37 Z" opacity="0.35" class="wedge"/>
+        <line x1="100" y1="100" x2="100" y2="10" stroke-width="2" class="ringline"/>
+      </g>
+      <circle cx="100" cy="100" r="4" class="dotc"/>
+    </svg>
+    <div class="inner">
+      <p class="meta" id="vMeta">Course estimée</p>
+      <div class="line">
+        <span class="word cond" id="vWord">–</span>
+        <span class="perh cond" id="vPerH">–</span>
+      </div>
+      <p class="desc" id="vDesc"></p>
+      <p class="cible" id="vCible"></p>
+      <div class="kpis">
+        <div class="kpi"><div class="k" id="kPrixLbl">Prix estimé</div><div class="v" id="kPrix">–</div></div>
+        <div class="kpi"><div class="k">Net / course</div><div class="v" id="kNet">–</div></div>
+        <div class="kpi"><div class="k">Brut réel / h</div><div class="v" id="kBrut">–</div></div>
+      </div>
     </div>
-  </div>
-  <div class="bar" aria-hidden="true">
-    <div class="segA" id="barA">Resto</div>
-    <div class="segB" id="barB">Client</div>
-  </div>
-  <div class="bar-legend">
-    <span>🟢 Approche restaurant : <b id="legA">–</b> <span class="badge" id="badgeA">auto</span></span>
-    <span>🔵 Livraison client : <b id="legB">–</b> <span class="badge" id="badgeB">auto</span></span>
-  </div>
-  <div id="reelInputs" class="grid hidden" style="margin-top:14px">
-    <div>
-      <label for="distA">Approche restaurant réelle (km)</label>
-      <input id="distA" type="number" min="0" step="0.1" placeholder="ex. 1,0">
+  </section>
+
+  <section aria-label="Paramètres de la course" style="margin-top:20px">
+    <h2 class="sec cond">La course</h2>
+    <div class="stack">
+      <div class="field">
+        <label class="fl" for="prixPropose">Prix proposé par Uber (si tu l'as sous les yeux) <span class="unit">(€, hors pourboire)</span></label>
+        <input type="text" id="prixPropose" inputmode="decimal" autocomplete="off">
+        <p class="hint">Laisse vide pour juger l'estimation de la grille. Rempli, le verdict juge l'offre réelle.</p>
+      </div>
+
+      <div class="field" id="distanceBar">
+        <div class="slider-head">
+          <label for="distRange" id="distTotalLbl">Distance totale (estimation générale)</label>
+          <div class="stepper">
+            <button type="button" id="distMinus" aria-label="Diminuer la distance totale">−</button>
+            <span class="val" id="distTotalVal">3,5 km</span>
+            <button type="button" id="distPlus" aria-label="Augmenter la distance totale">+</button>
+          </div>
+        </div>
+        <input type="range" id="distRange" min="0" max="30" step="0.1" value="3.5" aria-label="Distance totale de la course">
+        <div class="bar" aria-hidden="true">
+          <div class="segA" id="barA"></div>
+          <div class="segB" id="barB"></div>
+        </div>
+        <p class="bar-note" id="barNote"></p>
+        <div class="seg" role="group" aria-label="Phase de la distance" style="margin-top:8px">
+          <button type="button" id="modeEst" class="tall on" aria-pressed="true">1 · Estimation générale</button>
+          <button type="button" id="modeReel" class="tall" aria-pressed="false">2 · Distances réelles</button>
+        </div>
+        <div id="reelRows" class="hidden">
+          <div class="dist-row">
+            <span class="lbl">Approche restaurant <span class="tag" id="tagA">(calculée automatiquement)</span></span>
+            <div class="stepper">
+              <button type="button" id="aMinus" aria-label="Diminuer l'approche restaurant réelle">−</button>
+              <span class="val sm" id="aVal">1,0 km</span>
+              <button type="button" id="aPlus" aria-label="Augmenter l'approche restaurant réelle">+</button>
+            </div>
+          </div>
+          <div class="dist-row">
+            <span class="lbl">Livraison client <span class="tag" id="tagB">(calculée automatiquement)</span></span>
+            <div class="stepper">
+              <button type="button" id="bMinus" aria-label="Diminuer la livraison client réelle">−</button>
+              <span class="val sm" id="bVal">2,5 km</span>
+              <button type="button" id="bPlus" aria-label="Augmenter la livraison client réelle">+</button>
+            </div>
+          </div>
+          <p class="bar-note" id="reelNote"></p>
+        </div>
+      </div>
+
+      <div id="sliders"></div>
+
+      <div class="grid2">
+        <div class="field">
+          <label class="fl" for="prime">Prime fixe <span class="unit">(€)</span></label>
+          <input type="text" id="prime" inputmode="decimal" value="0" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="fl" for="pourboire">Pourboire attendu <span class="unit">(€)</span></label>
+          <input type="text" id="pourboire" inputmode="decimal" value="0" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="grid2 resp">
+        <div>
+          <span class="seg-label" id="zoneLbl">Zone</span>
+          <div class="seg" role="group" aria-labelledby="zoneLbl" id="zoneSeg"></div>
+        </div>
+        <div>
+          <span class="seg-label" id="vehLbl">Véhicule</span>
+          <div class="seg" role="group" aria-labelledby="vehLbl" id="vehSeg"></div>
+        </div>
+      </div>
+
+      <div class="field hidden" id="fuelPanel">
+        <div class="fuel-head">
+          <div>
+            <p style="margin:0;font-size:.9rem;font-weight:500">Carburant à Douai (stations à moins de 8 km)</p>
+            <p style="margin:4px 0 0" id="fuelMain">Prix pas encore récupérés : le coût voiture reste sur l'hypothèse manuelle ci-dessous.</p>
+            <p class="tiny muted" style="margin:4px 0 0" id="fuelStatus"></p>
+          </div>
+          <button type="button" class="btn2" id="fuelRefresh">Mettre à jour</button>
+        </div>
+        <div style="margin-top:12px">
+          <span class="seg-label" id="fuelLbl">Carburant</span>
+          <div class="seg" role="group" aria-labelledby="fuelLbl" id="fuelSeg"></div>
+        </div>
+        <div class="grid2 wide" style="margin-top:12px">
+          <div class="field plain">
+            <label class="fl" for="conso">Consommation <span class="unit">(L/100 km)</span></label>
+            <input type="text" id="conso" inputmode="decimal" value="6" autocomplete="off">
+          </div>
+          <div class="field plain">
+            <label class="fl" for="usure">Usure + entretien <span class="unit">(€/km)</span></label>
+            <input type="text" id="usure" inputmode="decimal" value="0,23" autocomplete="off">
+          </div>
+          <div class="field plain">
+            <label class="fl" for="fuelPrice">Prix du carburant <span class="unit">(€/L, modifiable)</span></label>
+            <input type="text" id="fuelPrice" inputmode="decimal" placeholder="auto" autocomplete="off">
+          </div>
+        </div>
+        <p class="small muted" id="fuelCalc" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="field">
+        <label class="fl" for="coutKm">Coût véhicule <span class="unit">(€/km tout compris)</span></label>
+        <input type="text" id="coutKm" inputmode="decimal" value="0,08" autocomplete="off">
+        <p class="hint" id="coutKmHint"></p>
+      </div>
     </div>
-    <div>
-      <label for="distB">Livraison client réelle (km)</label>
-      <input id="distB" type="number" min="0" step="0.1" placeholder="ex. 2,5">
+  </section>
+
+  <section class="card" aria-label="Détail du calcul">
+    <h2 class="sec cond">Détail du calcul</h2>
+    <ul class="breakdown" id="breakdown"></ul>
+    <button type="button" class="btn" id="logThis" style="margin-top:16px">Enregistrer cette course dans l'historique</button>
+    <p class="tiny muted" style="text-align:center;margin:8px 0 0">Tu pourras corriger le montant réellement reçu avant de valider.</p>
+  </section>
+
+  <section class="card" aria-label="Objectif de session">
+    <h2 class="sec cond">Objectif de session</h2>
+    <label class="fl" for="cibleSession">Je veux rentrer avec <span class="unit">(€ net)</span></label>
+    <input type="text" id="cibleSession" inputmode="decimal" value="50" autocomplete="off">
+    <p id="sessionOut" style="margin:12px 0 0"></p>
+  </section>
+
+  <section class="card" aria-label="Prix moyen actuel de référence">
+    <h2 class="sec cond">Prix moyen actuel</h2>
+    <p id="refIntro" style="margin:0 0 12px"></p>
+    <div class="refgrid" id="refGrid"></div>
+    <p class="tiny muted" style="margin:12px 0 0">Uber ne publie pas les offres en direct : le « prix actuel » du radar combine la grille officielle en vigueur, ces indicateurs 2025 publiés en 2026, et tes courses enregistrées. Le tarif de 20,50 €/h souvent cité par Uber ne compte que le temps en course, sans l'attente entre deux livraisons.</p>
+    <ul class="sources" id="sources1"></ul>
+  </section>
+</main>
+
+<!-- ============ Onglet Historique ============ -->
+<main id="tab-historique" class="hidden">
+  <section class="card" aria-label="Tes chiffres réels" style="margin-top:0">
+    <h2 class="sec cond">Tes chiffres réels</h2>
+    <div id="statsZone"></div>
+  </section>
+
+  <section class="card" aria-label="Ajouter une course">
+    <h2 class="sec cond" id="formTitle">Ajouter une course réelle</h2>
+    <div class="grid2 wide">
+      <div class="field plain">
+        <label class="fl" for="f-date">Date</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-prixRecu">Montant Uber reçu <span class="unit">(€ hors pourboire)</span></label>
+        <input type="text" id="f-prixRecu" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-prixPropose">Prix proposé au départ <span class="unit">(€, optionnel)</span></label>
+        <input type="text" id="f-prixPropose" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-pourboire">Pourboire <span class="unit">(€)</span></label>
+        <input type="text" id="f-pourboire" inputmode="decimal" value="0" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-distanceKm">Distance totale <span class="unit">(km approche + livraison)</span></label>
+        <input type="text" id="f-distanceKm" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-dureeMin">Temps de trajet <span class="unit">(min)</span></label>
+        <input type="text" id="f-dureeMin" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-attenteRestoMin">Attente restaurant <span class="unit">(min)</span></label>
+        <input type="text" id="f-attenteRestoMin" inputmode="decimal" value="5" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-attenteEntreMin">Attente avant la suivante <span class="unit">(min)</span></label>
+        <input type="text" id="f-attenteEntreMin" inputmode="decimal" value="14" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-prime">Prime incluse <span class="unit">(€)</span></label>
+        <input type="text" id="f-prime" inputmode="decimal" value="0" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-multiplicateur">Multiplicateur <span class="unit">(×)</span></label>
+        <input type="text" id="f-multiplicateur" inputmode="decimal" value="1" autocomplete="off">
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-vehicule">Véhicule</label>
+        <select id="f-vehicule"></select>
+      </div>
+      <div class="field plain">
+        <label class="fl" for="f-coutKm">Coût véhicule <span class="unit">(€/km)</span></label>
+        <input type="text" id="f-coutKm" inputmode="decimal" value="0,08" autocomplete="off">
+      </div>
+      <div class="field plain" style="grid-column:span 2">
+        <label class="fl" for="f-note">Note <span class="unit">(resto, quartier…)</span></label>
+        <input type="text" id="f-note" autocomplete="off">
+      </div>
     </div>
-  </div>
-  <p class="note" id="distHint">Répartition automatique ≈ 30 % / 70 %. Quand tu connais un tronçon, passe en « Distances réelles » :
-  l'autre se calcule tout seul depuis le total ; quand tu renseignes le second, le total devient leur somme et tout se recalcule.</p>
-</section>
-
-<section class="card">
-  <h2>La course</h2>
-  <div class="grid">
-    <div><label for="prixPropose">Prix proposé par l'appli (€, vide = estimation grille)</label>
-      <input id="prixPropose" type="number" min="0" step="0.01" placeholder="ex. 4,90"></div>
-    <div><label for="duree">Durée de course (min)</label>
-      <input id="duree" type="number" min="0" step="1" value="14"></div>
-    <div><label for="attResto">Attente restaurant (min)</label>
-      <input id="attResto" type="number" min="0" step="1" value="5"></div>
-    <div><label for="attEntre">Attente entre courses (min)</label>
-      <input id="attEntre" type="number" min="0" step="1" value="14"></div>
-    <div><label for="boost">Boost (×)</label>
-      <input id="boost" type="number" min="0.5" step="0.1" value="1"></div>
-    <div><label for="prime">Prime (€)</label>
-      <input id="prime" type="number" min="0" step="0.5" value="0"></div>
-    <div><label for="pourboire">Pourboire espéré (€)</label>
-      <input id="pourboire" type="number" min="0" step="0.5" value="0"></div>
-    <div><label for="zone">Zone</label>
-      <select id="zone">
-        <option value="0.85" selected>Province — 0,85 €/km</option>
-        <option value="0.80">Paris — 0,80 €/km</option>
-      </select></div>
-  </div>
-</section>
-
-<section class="card">
-  <h2>Véhicule</h2>
-  <div class="grid">
-    <div><label for="vehicule">Véhicule</label>
-      <select id="vehicule">
-        <option value="velo">Vélo</option>
-        <option value="velo_elec" selected>Vélo électrique</option>
-        <option value="scooter">Scooter</option>
-        <option value="voiture">Voiture</option>
-      </select></div>
-    <div id="coutKmWrap"><label for="coutKm">Coût véhicule (€/km)</label>
-      <input id="coutKm" type="number" min="0" step="0.01" value="0.08"></div>
-  </div>
-  <div id="fuelWrap" class="hidden" style="margin-top:14px">
-    <div class="grid">
-      <div><label for="fuelType">Carburant</label>
-        <select id="fuelType">
-          <option value="gazole" selected>Gazole</option>
-          <option value="e10">SP95-E10</option>
-          <option value="sp95">SP95</option>
-          <option value="sp98">SP98</option>
-          <option value="e85">E85</option>
-        </select></div>
-      <div><label for="fuelPrice">Prix du carburant (€/L, modifiable)</label>
-        <input id="fuelPrice" type="number" min="0" step="0.001" placeholder="auto"></div>
-      <div><label for="conso">Consommation (L/100 km)</label>
-        <input id="conso" type="number" min="1" step="0.1" value="6"></div>
-      <div><label for="usure">Usure + entretien (€/km)</label>
-        <input id="usure" type="number" min="0" step="0.01" value="0.23"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button type="button" class="btn" id="formSave" style="flex:1">Enregistrer la course</button>
+      <button type="button" class="btn2 hidden" id="formCancel">Annuler</button>
     </div>
-    <p class="fuel-status" id="fuelStatus">Prix automatique : médiane des stations à moins de 8 km de Douai (flux officiel data.economie.gouv.fr).</p>
-    <button class="btn-ghost btn-small" id="fuelRefresh" type="button">Mettre à jour le prix du carburant</button>
-  </div>
-</section>
+    <p class="tiny muted" style="margin:8px 0 0">L'historique reste dans ton navigateur (localStorage), rien n'est envoyé nulle part.</p>
+  </section>
 
-<div class="verdict" id="verdict">
-  <div class="word" id="verdictWord">–</div>
-  <div class="perh" id="verdictPerH">–</div>
-  <div class="why" id="verdictWhy"></div>
-</div>
+  <section id="coursesZone" aria-label="Liste des courses" style="margin-top:20px"></section>
+</main>
 
-<div class="kpis">
-  <div class="kpi"><div class="v" id="kPrix">–</div><div class="k">Prix retenu</div></div>
-  <div class="kpi"><div class="v" id="kNet">–</div><div class="k">Net course</div></div>
-  <div class="kpi"><div class="v" id="kCycle">–</div><div class="k">Cycle total</div></div>
-  <div class="kpi"><div class="v" id="kMin">–</div><div class="k">Prix min. pour ta cible</div></div>
-</div>
+<!-- ============ Onglet Réglages ============ -->
+<main id="tab-reglages" class="hidden">
+  <section class="card" aria-label="Grille tarifaire" style="margin-top:0">
+    <h2 class="sec cond">Grille Uber Eats</h2>
+    <p class="small muted" style="margin:0 0 12px">Valeurs par défaut : grille officielle Uber France consultée le 20 décembre 2026. D'anciennes sources citent 1,90 € + 0,95 € et 0,76 €/km en province : si ton appli affiche autre chose, mets tes vrais chiffres ici, ils priment.</p>
+    <div class="grid2 wide">
+      <div class="field plain"><label class="fl" for="s-pickupFee">Prise en charge resto <span class="unit">(€)</span></label><input type="text" id="s-pickupFee" inputmode="decimal" autocomplete="off"></div>
+      <div class="field plain"><label class="fl" for="s-dropoffFee">Remise client <span class="unit">(€)</span></label><input type="text" id="s-dropoffFee" inputmode="decimal" autocomplete="off"></div>
+      <div class="field plain"><label class="fl" for="s-perKmProvince">Tarif km province <span class="unit">(€/km)</span></label><input type="text" id="s-perKmProvince" inputmode="decimal" autocomplete="off"></div>
+      <div class="field plain"><label class="fl" for="s-perKmParis">Tarif km Paris <span class="unit">(€/km)</span></label><input type="text" id="s-perKmParis" inputmode="decimal" autocomplete="off"></div>
+      <div class="field plain"><label class="fl" for="s-minCourse">Minimum par course <span class="unit">(€)</span></label><input type="text" id="s-minCourse" inputmode="decimal" autocomplete="off"></div>
+      <div class="field plain"><label class="fl" for="s-uberFeePct">Frais de service Uber <span class="unit">(%)</span></label><input type="text" id="s-uberFeePct" inputmode="decimal" autocomplete="off"><p class="hint">Hors pourboire.</p></div>
+    </div>
+  </section>
 
-<section class="card">
-  <h2>Historique de tes vraies courses</h2>
-  <p class="note">Enregistre la course ci-dessus une fois faite (prix réellement reçu ci-dessous).
-  L'historique reste dans ton navigateur, rien n'est envoyé nulle part. Il sert à calculer ton prix moyen réel
-  et à apprendre ta répartition approche / livraison.</p>
-  <div class="row">
-    <input id="prixRecu" type="number" min="0" step="0.01" placeholder="Prix reçu (€)" style="flex:0 0 150px" aria-label="Prix reçu">
-    <button class="btn" id="addCourse" type="button">Enregistrer la course</button>
-  </div>
-  <div class="kpis" id="histKpis"></div>
-  <div style="overflow-x:auto;margin-top:10px">
-    <table id="histTable" class="hidden">
-      <thead><tr><th>Date</th><th>Reçu</th><th>Km</th><th>Cycle</th><th>Net</th><th>Net/h</th><th></th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</section>
+  <section class="card" aria-label="Ton net">
+    <h2 class="sec cond">Ton net</h2>
+    <div class="grid2 wide">
+      <div class="field plain"><label class="fl" for="s-cotisPct">Cotisations <span class="unit">(% du CA)</span></label><input type="text" id="s-cotisPct" inputmode="decimal" autocomplete="off"><p class="hint">21,2 % en prestations de services BIC 2026 ; 22,9 % avec versement libératoire, moins avec l'ACRE.</p></div>
+      <div class="field plain"><label class="fl" for="s-cibleHNet">Cible nette <span class="unit">(€/h réel)</span></label><input type="text" id="s-cibleHNet" inputmode="decimal" autocomplete="off"><p class="hint">GO au-dessus, LIMITE à partir de 75 % de la cible, REFUSE en dessous.</p></div>
+      <div class="field plain"><label class="fl" for="s-vehicle">Véhicule par défaut</label><select id="s-vehicle"></select></div>
+      <div class="field plain"><label class="fl" for="s-vehicleCostKm">Coût véhicule <span class="unit">(€/km tout compris)</span></label><input type="text" id="s-vehicleCostKm" inputmode="decimal" autocomplete="off"><p class="hint">Pour vélo/scooter. En voiture, le radar calcule depuis le carburant ci-dessous.</p></div>
+    </div>
+    <div class="grid2 wide" style="margin-top:16px">
+      <div class="field plain"><label class="fl" for="s-fuelType">Carburant voiture</label><select id="s-fuelType"></select><p class="hint">Prix médian des stations à moins de 8 km de Douai, mis à jour automatiquement.</p></div>
+      <div class="field plain"><label class="fl" for="s-consoL100">Consommation voiture <span class="unit">(L/100 km)</span></label><input type="text" id="s-consoL100" inputmode="decimal" autocomplete="off"></div>
+      <div class="field plain"><label class="fl" for="s-usureKm">Usure + entretien voiture <span class="unit">(€/km)</span></label><input type="text" id="s-usureKm" inputmode="decimal" autocomplete="off"><p class="hint">Pneus, freins, vidange, décote… hors carburant.</p></div>
+    </div>
+    <label class="check"><input type="checkbox" id="s-calibration" aria-label="Calibration automatique sur mon historique">Calibration automatique sur mon historique de courses</label>
+  </section>
 
-<details class="card">
-  <summary>Réglages (grille, cible, cotisations)</summary>
-  <div class="grid" style="margin-top:12px">
-    <div><label for="cible">Cible net (€/h)</label><input id="cible" type="number" min="0" step="0.5" value="10"></div>
-    <div><label for="fraisUber">Frais Uber (%)</label><input id="fraisUber" type="number" min="0" step="0.5" value="5"></div>
-    <div><label for="cotis">Cotisations (%)</label><input id="cotis" type="number" min="0" step="0.1" value="21.2"></div>
-    <div><label for="pickup">Prise en charge (€)</label><input id="pickup" type="number" min="0" step="0.5" value="2"></div>
-    <div><label for="dropoff">Remise client (€)</label><input id="dropoff" type="number" min="0" step="0.5" value="1"></div>
-    <div><label for="minCourse">Minimum course (€)</label><input id="minCourse" type="number" min="0" step="0.5" value="3"></div>
+  <div style="display:flex;gap:8px;margin-top:16px">
+    <button type="button" class="btn" id="settingsSave" style="flex:1">Enregistrer les réglages</button>
+    <button type="button" class="btn2" id="settingsDefaults">Grille officielle</button>
   </div>
-  <p class="note">Grille officielle Uber France : 2 € de prise en charge + 0,85 €/km en province (0,80 € Paris) + 1 € de remise,
-  minimum 3 € par course. GO au-dessus de ta cible, LIMITE à partir de 75 % de la cible, REFUSE en dessous.
-  Prix moyen de référence : 4,90 €/course (indicateurs d'activité Uber Eats 2025), jamais un prix en direct :
-  Uber ne publie pas ses offres, le radar juge l'offre que tu saisis ou estime depuis la grille.</p>
-</details>
+
+  <section class="card" aria-label="Sources et méthode">
+    <h2 class="sec cond">Sources et méthode</h2>
+    <p class="small muted" style="margin:0">Estimation = max(minimum, base + km) × multiplicateur + prime, puis frais Uber, cotisations et coût véhicule retirés. Le net par heure réel divise par le cycle complet : trajet + attente restaurant + attente avant la course suivante. C'est ce dernier chiffre qui dit si la soirée vaut le coup, pas le tarif affiché par l'appli. Version web autonome : réglages, historique et calibration vivent dans ton navigateur, aucune donnée personnelle n'est envoyée.</p>
+    <ul class="sources" id="sources2"></ul>
+  </section>
+</main>
 
 <footer>
   <p>Projet libre — <a href="https://github.com/nyxover/radar-courses-uber-eats">code source sur GitHub</a> ·
@@ -235,288 +465,720 @@ footer a{color:var(--accent)}
 </footer>
 </div>
 
+<nav class="tabs" aria-label="Sections du radar">
+  <div class="in">
+    <button type="button" class="cond on" data-tab="radar" aria-pressed="true">Radar</button>
+    <button type="button" class="cond" data-tab="historique" aria-pressed="false">Historique</button>
+    <button type="button" class="cond" data-tab="reglages" aria-pressed="false">Réglages</button>
+  </div>
+</nav>
+
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const num = (id, def=0) => { const v = parseFloat(String($(id).value).replace(",", ".")); return Number.isFinite(v) ? v : def; };
-const eur = (v) => v.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
-const eur2 = (v) => eur(v);
-const km1 = (v) => v.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1}) + " km";
-const LS = { hist:"radarUberEats.historique", split:"radarUberEats.repartition", fuel:"radarUberEats.carburant", set:"radarUberEats.reglages" };
+const eurFmt = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
+const eur2 = (v) => eurFmt.format(v);
+const numFr = (v,d=1) => v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const parseFr = (s) => { const v = Number(String(s).replace(/\s/g,"").replace(",",".")); return Number.isFinite(v) ? v : 0; };
+const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
+const round1 = (v) => Math.round(v*10)/10;
+const esc = (s) => String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function todayLocal(){ const d=new Date(),p=(n)=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function dateFr(iso){ const d=new Date(iso+"T00:00:00");
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}); }
 
-/* ---------- État distance : une seule distance au début, répartition auto,
-   puis distances réelles recalculées ---------- */
-let mode = "est";               // "est" | "reel"
-let totalKm = 3.5;              // estimation générale
-let splitRatio = parseFloat(localStorage.getItem(LS.split)) || 0.30; // part approche apprise
-let reelA = null, reelB = null; // tronçons réels renseignés
-let lastEdited = null;          // "A" | "B"
+const FUEL_LABELS = {gazole:"Gazole",e10:"E10",sp95:"SP95",sp98:"SP98",e85:"E85"};
+const VEHICLES = {
+  velo:{label:"Vélo",costKm:0.05,hint:"usure, pneus, freins"},
+  velo_elec:{label:"Vélo élec",costKm:0.08,hint:"élec + usure + batterie"},
+  scooter:{label:"Scooter",costKm:0.18,hint:"essence + entretien"},
+  voiture:{label:"Voiture",costKm:0.35,hint:"carburant + usure complète"},
+};
+const DEFAULT_SETTINGS = {pickupFee:2,dropoffFee:1,perKmProvince:0.85,perKmParis:0.8,minCourse:3,
+  uberFeePct:5,cotisPct:21.2,cibleHNet:10,vehicle:"velo_elec",vehicleCostKm:0.08,
+  calibrationEnabled:false,fuelType:"gazole",consoL100:6,usureKm:0.23};
+const LS = {settings:"radarUberEats.settings.v2",courses:"radarUberEats.courses.v2",
+  split:"radarUberEats.repartition",fuel:"radarUberEats.carburant",
+  oldHist:"radarUberEats.historique",oldSet:"radarUberEats.reglages"};
 
-function segments(){
-  if (mode === "est"){
-    return { a: totalKm * splitRatio, b: totalKm * (1 - splitRatio), total: totalKm,
-             badgeA:"auto", badgeB:"auto" };
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)||"null"); return v??fallback; }catch{ return fallback; } }
+function saveJSON(key,v){ try{ localStorage.setItem(key,JSON.stringify(v)); }catch{} }
+
+/* Réglages : nouvelle clé, migration depuis l'ancienne page statique */
+let settings = {...DEFAULT_SETTINGS};
+(function initSettings(){
+  const saved = loadJSON(LS.settings,null);
+  if (saved && typeof saved==="object"){ settings = {...DEFAULT_SETTINGS,...saved}; return; }
+  const old = loadJSON(LS.oldSet,null);
+  if (old && typeof old==="object"){
+    const map = {cible:"cibleHNet",fraisUber:"uberFeePct",cotis:"cotisPct",pickup:"pickupFee",
+      dropoff:"dropoffFee",minCourse:"minCourse",conso:"consoL100",usure:"usureKm"};
+    for (const [k,nk] of Object.entries(map)) if (old[k]!==undefined && old[k]!=="") settings[nk]=parseFr(old[k]);
+    if (old.vehicule && VEHICLES[old.vehicule]) settings.vehicle=old.vehicule;
+    if (old.fuelType && FUEL_LABELS[old.fuelType]) settings.fuelType=old.fuelType;
+    if (old.coutKm!==undefined && old.coutKm!=="") settings.vehicleCostKm=parseFr(old.coutKm);
   }
-  if (reelA !== null && reelB !== null){
-    return { a: reelA, b: reelB, total: reelA + reelB, badgeA:"réelle", badgeB:"réelle" };
+})();
+
+/* Historique : nouveau format, migration de l'ancien {date,recu,km,a,b,cycle,net} */
+let courses = loadJSON(LS.courses,null);
+if (!Array.isArray(courses)){
+  courses = [];
+  const old = loadJSON(LS.oldHist,[]);
+  if (Array.isArray(old)){
+    courses = old.filter(c=>c && typeof c==="object").map((c,i)=>({
+      id:Date.now()+i, date:c.date||todayLocal(), prixPropose:null,
+      prixRecu:Number(c.recu)||0, distanceKm:Number(c.km)||0,
+      dureeMin:Number(c.cycle)||0, attenteRestoMin:0, attenteEntreMin:0,
+      pourboire:0, prime:0, multiplicateur:1, vehicule:settings.vehicle,
+      coutKm:settings.vehicleCostKm, note:"", estimationGrille:null,
+      approcheKm:(typeof c.a==="number"?c.a:null),
+    }));
   }
-  if (reelA !== null){
-    const b = Math.max(0, totalKm - reelA);
-    return { a: reelA, b, total: reelA + b, badgeA:"réelle", badgeB:"calculée auto" };
-  }
-  if (reelB !== null){
-    const a = Math.max(0, totalKm - reelB);
-    return { a, b: reelB, total: a + reelB, badgeA:"calculée auto", badgeB:"réelle" };
-  }
-  return { a: totalKm * splitRatio, b: totalKm * (1 - splitRatio), total: totalKm,
-           badgeA:"auto", badgeB:"auto" };
+  saveJSON(LS.courses,courses);
 }
 
-function setMode(m){
-  mode = m;
-  $("modeEst").classList.toggle("on", m === "est");
-  $("modeReel").classList.toggle("on", m === "reel");
-  $("reelInputs").classList.toggle("hidden", m !== "reel");
-  if (m === "est"){ reelA = reelB = null; $("distA").value = ""; $("distB").value = ""; }
-  render();
+let splitRatio = clamp(parseFloat(localStorage.getItem(LS.split))||0.3,0.02,0.98);
+const input = {
+  approcheKm:round1(3.5*splitRatio), livraisonKm:round1(3.5*(1-splitRatio)),
+  dureeMin:14, attenteRestoMin:5, attenteEntreMin:14, multiplicateur:1,
+  prime:0, pourboire:0, prixPropose:"", zone:"province",
+  vehicle:settings.vehicle, coutKm:settings.vehicleCostKm,
+  fuelType:settings.fuelType, consoL100:settings.consoL100, usureKm:settings.usureKm,
+};
+input.livraisonKm = round1(3.5-input.approcheKm);
+let distMode = "estimation";
+let known = {approche:false,livraison:false};
+let fuel = loadJSON(LS.fuel,null); // {prices:{...},stations,fetchedAt}
+let fuelBusy = false, fuelError = false;
+let editingId = null, confirmDeleteId = null;
+
+function notice(msg){
+  const n=$("notice"); n.textContent=msg; n.classList.toggle("hidden",!msg);
+  if (msg) window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* ---------- Carburant automatique (API publique officielle, CORS *) ---------- */
-const FUEL_FIELDS = { gazole:"gazole_prix", e10:"e10_prix", sp95:"sp95_prix", sp98:"sp98_prix", e85:"e85_prix" };
-let fuelPrices = null; // {gazole:{median,min,max,count},..., fetchedAt}
-
+/* ---------- Calculs, identiques à la version locale ---------- */
+function estimationGrilleOf(distanceKm,multiplicateur,prime){
+  const base = settings.pickupFee+settings.dropoffFee+settings.perKmProvince*distanceKm;
+  return Math.max(settings.minCourse,base)*multiplicateur+prime;
+}
+function netOf(c){
+  return c.prixRecu + c.pourboire
+    - c.prixRecu*settings.uberFeePct/100
+    - (c.prixRecu+c.pourboire)*settings.cotisPct/100
+    - c.coutKm*c.distanceKm;
+}
+const cycleOf = (c) => c.dureeMin+c.attenteRestoMin+c.attenteEntreMin;
 function median(values){
   if (!values.length) return null;
-  const s = [...values].sort((a,b)=>a-b), mid = Math.floor(s.length/2);
-  return s.length % 2 ? s[mid] : (s[mid-1] + s[mid]) / 2;
+  const s=[...values].sort((a,b)=>a-b),m=Math.floor(s.length/2);
+  return s.length%2 ? s[m] : (s[m-1]+s[m])/2;
+}
+function computeStats(){
+  const count=courses.length;
+  if (!count) return {count:0,avgRecu:null,avgCycleMin:null,avgNet:null,totalNet:0,
+    netParHeureReel:null,calibrationFactor:null,calibrationCount:0,ecartMoyenPct:null,parJour:[]};
+  const sum=(fn)=>courses.reduce((a,c)=>a+fn(c),0);
+  const totalNet=sum(netOf), totalCycle=sum(cycleOf);
+  const ratios=courses.filter(c=>c.estimationGrille!==null&&c.estimationGrille>0)
+    .map(c=>c.prixRecu/c.estimationGrille);
+  const byDay=new Map();
+  for (const c of courses){
+    const d=byDay.get(c.date)||{date:c.date,courses:0,net:0};
+    d.courses+=1; d.net+=netOf(c); byDay.set(c.date,d);
+  }
+  return {count, avgRecu:sum(c=>c.prixRecu)/count, avgCycleMin:totalCycle/count,
+    avgNet:totalNet/count, totalNet,
+    netParHeureReel:totalCycle>0?totalNet/(totalCycle/60):null,
+    calibrationFactor:median(ratios), calibrationCount:ratios.length,
+    ecartMoyenPct:ratios.length?(ratios.reduce((a,b)=>a+b,0)/ratios.length-1)*100:null,
+    parJour:[...byDay.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-14)};
+}
+function computeEstimate(stats){
+  const s=settings;
+  const distanceKm=input.approcheKm+input.livraisonKm;
+  const perKm=input.zone==="paris"?s.perKmParis:s.perKmProvince;
+  const base=s.pickupFee+s.dropoffFee, partKm=perKm*distanceKm;
+  const avant=base+partKm, apres=Math.max(s.minCourse,avant);
+  const estimationGrille=apres*input.multiplicateur+input.prime;
+  const calibree=(s.calibrationEnabled&&stats.calibrationFactor!==null)
+    ? estimationGrille*stats.calibrationFactor : estimationGrille;
+  const propose=input.prixPropose.trim()===""?null:parseFr(input.prixPropose);
+  const prixRetenu=propose??calibree;
+  const fraisUber=prixRetenu*s.uberFeePct/100;
+  const cotis=(prixRetenu+input.pourboire)*s.cotisPct/100;
+  const coutVehicule=input.coutKm*distanceKm;
+  const net=prixRetenu+input.pourboire-fraisUber-cotis-coutVehicule;
+  const actifMin=input.dureeMin+input.attenteRestoMin;
+  const cycleMin=actifMin+input.attenteEntreMin;
+  const netParHeureCourse=actifMin>0?net/(actifMin/60):null;
+  const netParHeureReel=cycleMin>0?net/(cycleMin/60):null;
+  const brutParHeureReel=cycleMin>0?(prixRetenu+input.pourboire)/(cycleMin/60):null;
+  const coef=1-s.uberFeePct/100-s.cotisPct/100;
+  const prixMinimumCible=coef>0
+    ? (s.cibleHNet*(cycleMin/60)-input.pourboire*(1-s.cotisPct/100)+coutVehicule)/coef : null;
+  const verdict=(netParHeureReel===null||net<=0)?"refuse"
+    : netParHeureReel>=s.cibleHNet?"go"
+    : netParHeureReel>=s.cibleHNet*0.75?"limite":"refuse";
+  return {distanceKm,perKm,base,partKm,plancherApplique:apres>avant,estimationGrille,calibree,
+    propose,prixRetenu,fraisUber,cotis,coutVehicule,net,cycleMin,netParHeureCourse,
+    netParHeureReel,brutParHeureReel,prixMinimumCible,verdict};
+}
+function fuelPrice(){ return fuel&&fuel.prices ? (fuel.prices[input.fuelType]||null) : null; }
+function carCoutKm(){
+  const p=fuelPrice(); if (!p) return null;
+  const manual=parseFr($("fuelPrice").value);
+  const prixL=manual>0?manual:p.median;
+  return Math.round(((input.consoL100/100)*prixL+input.usureKm)*1000)/1000;
+}
+function syncCarCost(){
+  if (input.vehicle!=="voiture") return;
+  const c=carCoutKm(); if (c===null) return;
+  input.coutKm=c; $("coutKm").value=String(c).replace(".",",");
 }
 
-async function fetchFuel(force=false){
-  const cached = JSON.parse(localStorage.getItem(LS.fuel) || "null");
-  if (!force && cached && Date.now() - cached.fetchedAt < 12*3600*1000){
-    fuelPrices = cached; applyFuelPrice("cache"); return;
+/* ---------- Barre de distance ---------- */
+const distTotal=()=>round1(input.approcheKm+input.livraisonKm);
+function applySplit(a,l){
+  a=clamp(round1(a),0,40); l=clamp(round1(l),0,40);
+  if (a+l>0){ splitRatio=a/(a+l); try{localStorage.setItem(LS.split,String(splitRatio));}catch{} }
+  input.approcheKm=a; input.livraisonKm=l;
+}
+function setTotalEstimation(t){
+  t=clamp(round1(t),0,40);
+  const a=clamp(round1(t*splitRatio),0,t);
+  input.approcheKm=a; input.livraisonKm=round1(t-a);
+}
+function setTotalReelles(t){
+  t=clamp(round1(t),0,40);
+  const a=clamp(input.approcheKm,0,t);
+  applySplit(a,round1(t-a));
+}
+function setApprocheReelle(v){
+  const a=clamp(round1(v),0,40), total=distTotal();
+  known.approche=true;
+  if (known.livraison) applySplit(a,input.livraisonKm);
+  else applySplit(a, a<=total?round1(total-a):input.livraisonKm);
+}
+function setLivraisonReelle(v){
+  const l=clamp(round1(v),0,40), total=distTotal();
+  known.livraison=true;
+  if (known.approche) applySplit(input.approcheKm,l);
+  else applySplit(l<=total?round1(total-l):input.approcheKm,l);
+}
+function switchDistMode(next){
+  if (next==="estimation"){
+    const total=distTotal(), a=clamp(round1(total*splitRatio),0,total);
+    input.approcheKm=a; input.livraisonKm=round1(total-a);
   }
-  $("fuelStatus").textContent = "Récupération des prix autour de Douai…";
-  try{
-    const params = new URLSearchParams({
-      limit:"100",
-      select:"ville,cp,gazole_prix,e10_prix,sp95_prix,sp98_prix,e85_prix",
-      where:"within_distance(geom, geom'POINT(3.079 50.371)', 8km)"
-    });
-    const res = await fetch("https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?" + params);
-    if (!res.ok) throw new Error(res.status);
-    const body = await res.json();
-    const rows = body.results || [];
-    if (!rows.length) throw new Error("aucune station");
-    const prices = {};
-    for (const [fuel, field] of Object.entries(FUEL_FIELDS)){
-      const vals = rows.map(r => r[field]).filter(v => typeof v === "number" && v > 0.4 && v < 4);
-      prices[fuel] = vals.length ? { median: median(vals), min: Math.min(...vals), max: Math.max(...vals), count: vals.length } : null;
-    }
-    fuelPrices = { prices, stations: rows.length, fetchedAt: Date.now() };
-    localStorage.setItem(LS.fuel, JSON.stringify(fuelPrices));
-    applyFuelPrice("live");
-  }catch(e){
-    if (cached){ fuelPrices = cached; applyFuelPrice("cache-echec"); }
-    else {
-      $("fuelStatus").innerHTML = "Prix automatique indisponible (réseau ou API). Saisis ton prix au litre à la main, il reste modifiable.";
-    }
-    render();
-  }
+  known={approche:false,livraison:false};
+  distMode=next; render();
 }
 
-function applyFuelPrice(source){
-  if (!fuelPrices) return;
-  const type = $("fuelType").value;
-  const p = fuelPrices.prices[type];
-  const date = new Date(fuelPrices.fetchedAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+/* ---------- Rendu radar ---------- */
+const VERDICT={go:{label:"GO",ring:"#06c167"},limite:{label:"LIMITE",ring:"#ffb020"},refuse:{label:"REFUSE",ring:"#ff4d3d"}};
+function segButtons(el,options,value,onPick){
+  el.innerHTML="";
+  for (const o of options){
+    const b=document.createElement("button");
+    b.type="button"; b.textContent=o.label;
+    b.className=value===o.value?"on":"";
+    b.setAttribute("aria-pressed",value===o.value?"true":"false");
+    b.addEventListener("click",()=>onPick(o.value));
+    el.appendChild(b);
+  }
+}
+const SLIDERS=[
+  {key:"dureeMin",label:"Temps de trajet",min:1,max:90,step:1,unit:"min",digits:0},
+  {key:"attenteRestoMin",label:"Attente au restaurant",min:0,max:45,step:1,unit:"min",digits:0},
+  {key:"attenteEntreMin",label:"Attente avant la course suivante",min:0,max:60,step:1,unit:"min",digits:0},
+  {key:"multiplicateur",label:"Multiplicateur (boost)",min:1,max:2.5,step:0.05,unit:"×",digits:2},
+];
+function buildSliders(){
+  const wrap=$("sliders"); wrap.innerHTML="";
+  const stack=document.createElement("div"); stack.className="stack";
+  for (const cfg of SLIDERS){
+    const div=document.createElement("div"); div.className="field";
+    div.innerHTML=
+      '<div class="slider-head"><label for="sl-'+cfg.key+'">'+cfg.label+'</label>'+
+      '<div class="stepper"><button type="button" data-d="-1" aria-label="Diminuer '+cfg.label+'">−</button>'+
+      '<span class="val" id="slv-'+cfg.key+'"></span>'+
+      '<button type="button" data-d="1" aria-label="Augmenter '+cfg.label+'">+</button></div></div>'+
+      '<input type="range" id="sl-'+cfg.key+'" min="'+cfg.min+'" max="'+cfg.max+'" step="'+cfg.step+'" aria-label="'+cfg.label+'">';
+    const range=div.querySelector("input");
+    range.value=input[cfg.key];
+    range.addEventListener("input",()=>{ input[cfg.key]=Number(range.value); render(); });
+    div.querySelectorAll(".stepper button").forEach(b=>b.addEventListener("click",()=>{
+      const d=Number(b.dataset.d)*cfg.step;
+      input[cfg.key]=clamp(Math.round((input[cfg.key]+d)*100)/100,cfg.min,cfg.max);
+      render();
+    }));
+    stack.appendChild(div);
+  }
+  wrap.appendChild(stack);
+}
+function renderSliders(){
+  for (const cfg of SLIDERS){
+    const r=$("sl-"+cfg.key), v=$("slv-"+cfg.key);
+    if (r && document.activeElement!==r) r.value=input[cfg.key];
+    if (v) v.textContent=numFr(input[cfg.key],cfg.digits)+" "+cfg.unit;
+  }
+}
+function renderDistance(){
+  const total=distTotal(), estimation=distMode==="estimation";
+  $("distTotalLbl").textContent=estimation?"Distance totale (estimation générale)":"Distance totale";
+  $("distTotalVal").textContent=numFr(total)+" km";
+  const range=$("distRange");
+  if (document.activeElement!==range) range.value=Math.min(30,total);
+  const pct=total>0?(input.approcheKm/total)*100:splitRatio*100;
+  const barA=$("barA"),barB=$("barB");
+  barA.style.width=pct+"%";
+  barA.style.minWidth=input.approcheKm>0?"4rem":"0";
+  barA.textContent=input.approcheKm>0?(estimation?"≈ ":"")+"Resto "+numFr(input.approcheKm):"";
+  barB.textContent=input.livraisonKm>0?(estimation?"≈ ":"")+"Client "+numFr(input.livraisonKm)+" km":"";
+  $("barNote").textContent=estimation
+    ? "Une seule distance au départ : la répartition se fait automatiquement (≈ "+Math.round(splitRatio*100)+" % approche restaurant / "+Math.round((1-splitRatio)*100)+" % livraison client), soit ≈ "+numFr(input.approcheKm)+" km + ≈ "+numFr(input.livraisonKm)+" km."
+    : "Distances réelles : approche "+numFr(input.approcheKm)+" km + livraison "+numFr(input.livraisonKm)+" km = "+numFr(total)+" km. Le verdict se recalcule avec ces distances.";
+  $("modeEst").classList.toggle("on",estimation);
+  $("modeEst").setAttribute("aria-pressed",estimation?"true":"false");
+  $("modeReel").classList.toggle("on",!estimation);
+  $("modeReel").setAttribute("aria-pressed",!estimation?"true":"false");
+  $("reelRows").classList.toggle("hidden",estimation);
+  if (!estimation){
+    $("aVal").textContent=numFr(input.approcheKm)+" km";
+    $("bVal").textContent=numFr(input.livraisonKm)+" km";
+    $("tagA").textContent=known.approche?"(réelle)":"(calculée automatiquement)";
+    $("tagB").textContent=known.livraison?"(réelle)":"(calculée automatiquement)";
+    $("reelNote").textContent=(known.approche&&known.livraison
+      ? "Les deux distances réelles sont renseignées : le total est leur somme ("+numFr(total)+" km) et le verdict se calcule dessus."
+      : "Renseigne un premier tronçon réel, l'autre se calcule tout seul depuis le total estimé. Quand tu renseignes le second, les deux sont conservés et le total devient leur somme.")
+      +" La répartition apprise ici servira d'estimation automatique pour la prochaine course.";
+  }
+}
+function renderFuel(){
+  const isCar=input.vehicle==="voiture";
+  $("fuelPanel").classList.toggle("hidden",!isCar);
+  segButtons($("fuelSeg"),Object.keys(FUEL_LABELS).map(k=>({value:k,label:FUEL_LABELS[k]})),
+    input.fuelType,(v)=>{ input.fuelType=v; settings.fuelType=v; saveJSON(LS.settings,settings);
+      const p=fuelPrice(); if (p) $("fuelPrice").value=p.median.toFixed(3).replace(".",",");
+      syncCarCost(); render(); });
+  const p=fuelPrice();
   if (p){
-    $("fuelPrice").value = p.median.toFixed(3);
-    $("fuelStatus").innerHTML =
-      `<b>${p.median.toLocaleString("fr-FR",{minimumFractionDigits:3})} €/L</b> en médiane ` +
-      `(${p.min.toLocaleString("fr-FR",{minimumFractionDigits:3})} – ${p.max.toLocaleString("fr-FR",{minimumFractionDigits:3})} €, ` +
-      `${p.count} stations à moins de 8 km de Douai, relevé du ${date}` +
-      (source === "cache-echec" ? ", dernier relevé conservé" : "") + "). Prix modifiable à la main.";
+    if (document.activeElement!==$("fuelPrice") && parseFr($("fuelPrice").value)===0)
+      $("fuelPrice").value=p.median.toFixed(3).replace(".",",");
+    $("fuelMain").innerHTML="<strong>"+FUEL_LABELS[input.fuelType]+" : "+numFr(p.median,3)+" €/L</strong> en médiane "+
+      '<span class="muted">(de '+numFr(p.min,3)+" à "+numFr(p.max,3)+" €, "+p.count+" stations)</span>";
   } else {
-    $("fuelStatus").textContent = "Aucun prix relevé pour ce carburant autour de Douai : saisis-le à la main.";
+    $("fuelMain").textContent="Prix pas encore récupérés : le coût voiture reste sur l'hypothèse manuelle ci-dessous.";
   }
+  const dateTxt=fuel&&fuel.fetchedAt
+    ? new Date(fuel.fetchedAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : null;
+  $("fuelStatus").textContent=fuelBusy?"Mise à jour des prix du carburant…"
+    : fuelError?"La mise à jour des prix du carburant a échoué ; dernier relevé conservé."
+    : dateTxt?"Dernière mise à jour des prix : "+dateTxt+".":"";
+  $("fuelRefresh").disabled=fuelBusy;
+  $("fuelRefresh").textContent=fuelBusy?"…":"Mettre à jour";
+  const c=carCoutKm();
+  $("fuelCalc").innerHTML=(p&&c!==null)
+    ? "Carburant : "+numFr(input.consoL100)+" L/100 × "+numFr(parseFr($("fuelPrice").value)||p.median,3)+" € = "+
+      eur2((input.consoL100/100)*(parseFr($("fuelPrice").value)||p.median))+"/km, + usure "+eur2(input.usureKm)+
+      "/km = <strong>"+eur2(c)+"/km</strong>, appliqué automatiquement ci-dessous. Source : flux officiel des prix à la pompe (data.economie.gouv.fr), rafraîchi à l'ouverture si le relevé a plus de 12 h."
+    : "";
+  $("coutKmHint").textContent=(isCar&&p)
+    ? "Calculé depuis le prix du carburant à Douai ci-dessus ; tu peux le corriger à la main, il se recalculera au prochain relevé."
+    : "Hypothèse "+VEHICLES[input.vehicle].label.toLowerCase()+" : "+VEHICLES[input.vehicle].hint+". Ajuste-la à ton vrai coût.";
+}
+function renderRadar(stats,est){
+  const s=settings, v=VERDICT[est.verdict];
+  const box=$("verdict"); box.className="verdict "+est.verdict;
+  box.querySelectorAll(".ring").forEach(e=>e.setAttribute("stroke",v.ring));
+  box.querySelector(".wedge").setAttribute("fill",v.ring);
+  box.querySelector(".ringline").setAttribute("stroke",v.ring);
+  box.querySelector(".dotc").setAttribute("fill",v.ring);
+  $("vMeta").textContent=(est.propose!==null?"Course proposée":"Course estimée")+" · "+
+    numFr(est.distanceKm)+" km · "+Math.round(est.cycleMin)+" min de cycle";
+  $("vWord").textContent=v.label;
+  $("vPerH").textContent=est.netParHeureReel!==null?eur2(est.netParHeureReel)+"/h":"—";
+  $("vDesc").innerHTML="Net réel, attente entre courses incluse. <strong>"+eur2(est.net)+" net</strong> pour cette course"+
+    (est.netParHeureCourse!==null?", soit "+eur2(est.netParHeureCourse)+"/h pendant la course":"")+".";
+  $("vCible").textContent="Ta cible : "+eur2(s.cibleHNet)+"/h net."+
+    (est.prixMinimumCible!==null&&est.prixRetenu<est.prixMinimumCible
+      ? " Il faudrait au moins "+eur2(est.prixMinimumCible)+" proposés pour l'atteindre sur ce trajet."
+      : " Cette course l'atteint.");
+  $("kPrixLbl").textContent="Prix "+(est.propose!==null?"proposé":"estimé");
+  $("kPrix").textContent=eur2(est.prixRetenu);
+  $("kNet").textContent=eur2(est.net);
+  $("kBrut").textContent=est.brutParHeureReel!==null?eur2(est.brutParHeureReel):"—";
+
+  segButtons($("zoneSeg"),[
+    {value:"province",label:"Province · "+eur2(s.perKmProvince)+"/km"},
+    {value:"paris",label:"Paris · "+eur2(s.perKmParis)+"/km"},
+  ],input.zone,(z)=>{ input.zone=z; render(); });
+  segButtons($("vehSeg"),Object.keys(VEHICLES).map(k=>({value:k,label:VEHICLES[k].label})),
+    input.vehicle,(veh)=>{
+      input.vehicle=veh;
+      const c=carCoutKm();
+      input.coutKm=(veh==="voiture"&&c!==null)?c
+        : veh===settings.vehicle?settings.vehicleCostKm:VEHICLES[veh].costKm;
+      $("coutKm").value=String(input.coutKm).replace(".",",");
+      if (veh==="voiture") maybeFetchFuel(false);
+      render();
+    });
+  renderDistance(); renderSliders(); renderFuel();
+
+  const lines=[
+    {label:"Base prise en charge + remise ("+eur2(s.pickupFee)+" + "+eur2(s.dropoffFee)+")",value:est.base},
+    {label:"Distance "+numFr(est.distanceKm)+" km × "+eur2(est.perKm)+"/km ("+(input.zone==="paris"?"Paris":"province")+")",value:est.partKm},
+  ];
+  if (est.plancherApplique) lines.push({label:"Plancher minimum "+eur2(s.minCourse)+" appliqué",value:s.minCourse-(est.base+est.partKm)});
+  if (input.multiplicateur!==1) lines.push({label:"Multiplicateur ×"+numFr(input.multiplicateur,2),
+    value:Math.max(s.minCourse,est.base+est.partKm)*(input.multiplicateur-1)});
+  if (input.prime>0) lines.push({label:"Prime / boost fixe",value:input.prime});
+  lines.push({label:"Estimation grille Uber",value:est.estimationGrille,strong:true});
+  if (s.calibrationEnabled&&stats.calibrationFactor!==null)
+    lines.push({label:"Calibration sur tes courses (×"+numFr(stats.calibrationFactor,2)+")",value:est.calibree-est.estimationGrille});
+  if (est.propose!==null) lines.push({label:"Prix proposé par Uber (écart "+(est.propose-est.calibree>=0?"+":"")+eur2(est.propose-est.calibree)+" vs estimation)",value:est.propose,strong:true});
+  if (input.pourboire>0) lines.push({label:"Pourboire attendu",value:input.pourboire});
+  lines.push({label:"Frais de service Uber "+numFr(s.uberFeePct)+" % (hors pourboire)",value:-est.fraisUber});
+  lines.push({label:"Cotisations "+numFr(s.cotisPct)+" % du CA",value:-est.cotis});
+  lines.push({label:"Véhicule "+numFr(est.distanceKm)+" km × "+eur2(input.coutKm)+"/km",value:-est.coutVehicule});
+  lines.push({label:"Net dans ta poche",value:est.net,strong:true});
+  $("breakdown").innerHTML=lines.map(l=>
+    '<li class="'+(l.strong?"strong":"")+'"><span>'+esc(l.label)+'</span><span class="'+(l.value<0?"neg":"")+'">'+
+    (l.value<0?"−":"")+eur2(Math.abs(l.value))+"</span></li>").join("");
+
+  const useHistory=stats.count>=3&&stats.avgNet!==null&&stats.avgNet>0&&stats.avgCycleMin;
+  const netCourse=useHistory?stats.avgNet:est.net;
+  const cycle=useHistory?stats.avgCycleMin:est.cycleMin;
+  const cible=parseFr($("cibleSession").value);
+  const needed=(netCourse>0&&cible>0)?Math.ceil(cible/netCourse):null;
+  if (needed!==null){
+    const hours=needed*cycle/60;
+    $("sessionOut").innerHTML="Environ <strong>"+needed+" courses</strong> et <strong>"+
+      Math.floor(hours)+" h "+String(Math.round((hours%1)*60)).padStart(2,"0")+"</strong> de cycle complet"+
+      (useHistory
+        ? ", d'après ta moyenne réelle ("+eur2(netCourse)+" net/course, "+Math.round(cycle)+" min de cycle)."
+        : ", d'après la course estimée ci-dessus ("+eur2(netCourse)+" net/course). Enregistre tes vraies courses pour un chiffre à toi.");
+  } else {
+    $("sessionOut").innerHTML='<span class="muted small">Avec un net par course négatif ou nul, l\'objectif ne se rattrape pas en enchaînant : il faut des courses mieux payées, pas plus de courses.</span>';
+  }
+
+  $("refIntro").innerHTML=(stats.count>0&&stats.avgRecu!==null)
+    ? "<strong>Ton prix moyen à toi : "+eur2(stats.avgRecu)+"</strong> sur "+stats.count+" course"+(stats.count>1?"s":"")+
+      " enregistrée"+(stats.count>1?"s":"")+
+      (stats.netParHeureReel!==null?", soit "+eur2(stats.netParHeureReel)+"/h net réel":"")+". Repères nationaux ci-dessous."
+    : '<span class="muted small">Repères nationaux officiels. Dès que tu enregistres tes courses, ton prix moyen réel à Douai s\'affichera ici à la place.</span>';
+}
+
+/* ---------- Historique ---------- */
+function renderStats(stats){
+  const zone=$("statsZone");
+  if (!stats.count){
+    zone.innerHTML='<p class="small muted" style="margin:0">Aucune course enregistrée pour l\'instant. Ajoute ta première course ci-dessous — prix reçu, distance, temps — et le radar calculera ton prix moyen réel à Douai, ton net par heure avec l\'attente, et corrigera ses estimations sur tes chiffres plutôt que sur la moyenne nationale de 4,90 €.</p>';
+    return;
+  }
+  let html='<div class="statgrid">'+
+    '<div class="stat"><div class="v cond">'+eur2(stats.avgRecu)+'</div><div class="k">ton prix moyen / course (réf. nationale 4,90 €)</div></div>'+
+    '<div class="stat"><div class="v cond">'+(stats.netParHeureReel!==null?eur2(stats.netParHeureReel)+"/h":"—")+'</div><div class="k">net réel / h, attente incluse</div></div>'+
+    '<div class="stat"><div class="v cond">'+eur2(stats.totalNet)+'</div><div class="k">net cumulé sur '+stats.count+" course"+(stats.count>1?"s":"")+'</div></div>'+
+    '<div class="stat"><div class="v cond">'+(stats.avgCycleMin!==null?Math.round(stats.avgCycleMin)+" min":"—")+'</div><div class="k">cycle moyen complet par course</div></div></div>';
+  if (stats.calibrationFactor!==null){
+    html+='<div class="calib"><p class="small" style="margin:0">Tes courses rapportent en médiane <strong>×'+
+      numFr(stats.calibrationFactor,2)+"</strong> l'estimation de la grille"+
+      (stats.ecartMoyenPct!==null?" (écart moyen "+(stats.ecartMoyenPct>=0?"+":"")+numFr(stats.ecartMoyenPct)+" %)":"")+
+      ", sur "+stats.calibrationCount+" course"+(stats.calibrationCount>1?"s":"")+".</p>"+
+      '<label class="check"><input type="checkbox" id="calibToggle" aria-label="Appliquer la calibration aux estimations"'+
+      (settings.calibrationEnabled?" checked":"")+">Appliquer cette calibration aux prochaines estimations</label></div>";
+  }
+  if (stats.parJour.length){
+    const max=Math.max(1,...stats.parJour.map(d=>Math.abs(d.net)));
+    html+='<p class="small" style="font-weight:500;margin:16px 0 0">Net par jour (€)</p><div class="chart">'+
+      stats.parJour.map(d=>'<div class="col" title="'+esc(dateFr(d.date))+" : "+eur2(d.net)+" ("+d.courses+' courses)">'+
+        '<div class="barv'+(d.net<0?" neg":"")+'" style="height:'+Math.max(3,Math.abs(d.net)/max*100)+'%"></div></div>').join("")+
+      '</div><div class="chart-lbls">'+stats.parJour.map(d=>"<span>"+esc(dateFr(d.date))+"</span>").join("")+"</div>";
+  }
+  zone.innerHTML=html;
+  const t=$("calibToggle");
+  if (t) t.addEventListener("change",()=>{
+    settings.calibrationEnabled=t.checked; saveJSON(LS.settings,settings);
+    $("s-calibration").checked=t.checked; render();
+  });
+}
+function renderCourses(){
+  const zone=$("coursesZone");
+  if (!courses.length){ zone.innerHTML=""; return; }
+  const sorted=[...courses].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  zone.innerHTML='<h2 class="sec cond">Historique</h2><ul class="courses">'+sorted.map(c=>{
+    const net=netOf(c), cycle=cycleOf(c);
+    const perH=cycle>0?net/(cycle/60):null;
+    const confirming=confirmDeleteId===c.id;
+    return "<li><div><div class=\"main\">"+eur2(c.prixRecu)+
+      (c.pourboire>0?' <span class="muted" style="font-weight:400">+ '+eur2(c.pourboire)+" pourboire</span>":"")+
+      ' <span class="muted small" style="font-weight:400">'+esc(dateFr(c.date))+"</span></div>"+
+      '<div class="sub">'+numFr(c.distanceKm)+" km · "+Math.round(cycle)+" min de cycle · "+
+      VEHICLES[c.vehicule].label+(c.note?" · "+esc(c.note):"")+"</div>"+
+      '<div class="sub">Net <strong class="'+(net>=0?"pos":"negc")+'">'+eur2(net)+"</strong>"+
+      (perH!==null?" · "+eur2(perH)+"/h réel":"")+
+      (c.estimationGrille!==null?" · grille estimée "+eur2(c.estimationGrille):"")+"</div></div>"+
+      '<div class="acts"><button type="button" data-edit="'+c.id+'" aria-label="Modifier la course du '+esc(dateFr(c.date))+'">Modifier</button>'+
+      (confirming
+        ? '<button type="button" class="confirm" data-del="'+c.id+'">Confirmer ?</button>'
+        : '<button type="button" class="del" data-askdel="'+c.id+'" aria-label="Supprimer la course du '+esc(dateFr(c.date))+'">Supprimer</button>')+
+      "</div></li>";
+  }).join("")+"</ul>";
+  zone.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{
+    const c=courses.find(x=>x.id===Number(b.dataset.edit)); if (!c) return;
+    editingId=c.id; confirmDeleteId=null; fillForm(c); renderCourses();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }));
+  zone.querySelectorAll("[data-askdel]").forEach(b=>b.addEventListener("click",()=>{
+    confirmDeleteId=Number(b.dataset.askdel); renderCourses();
+  }));
+  zone.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    courses=courses.filter(x=>x.id!==Number(b.dataset.del));
+    confirmDeleteId=null; saveJSON(LS.courses,courses);
+    notice("Course supprimée."); render();
+  }));
+}
+const FORM_FIELDS=["date","prixPropose","prixRecu","distanceKm","dureeMin","attenteRestoMin",
+  "attenteEntreMin","pourboire","prime","multiplicateur","coutKm","note"];
+function emptyForm(){
+  return {date:todayLocal(),prixPropose:"",prixRecu:"",distanceKm:"",dureeMin:"",
+    attenteRestoMin:"5",attenteEntreMin:"14",pourboire:"0",prime:"0",multiplicateur:"1",
+    vehicule:settings.vehicle,coutKm:String(settings.vehicleCostKm).replace(".",","),note:""};
+}
+function fillForm(values){
+  const f={...emptyForm(),...values};
+  for (const k of FORM_FIELDS) $("f-"+k).value=f[k]??"";
+  $("f-vehicule").value=f.vehicule;
+  $("formTitle").textContent=editingId!==null?"Modifier la course":"Ajouter une course réelle";
+  $("formSave").textContent=editingId!==null?"Valider la modification":"Enregistrer la course";
+  $("formCancel").classList.toggle("hidden",editingId===null);
+}
+function formFromCourse(c){
+  const s=(v)=>v===null||v===undefined?"":String(v).replace(".",",");
+  return {date:c.date,prixPropose:s(c.prixPropose),prixRecu:s(c.prixRecu),
+    distanceKm:s(c.distanceKm),dureeMin:s(c.dureeMin),attenteRestoMin:s(c.attenteRestoMin),
+    attenteEntreMin:s(c.attenteEntreMin),pourboire:s(c.pourboire),prime:s(c.prime),
+    multiplicateur:s(c.multiplicateur),vehicule:c.vehicule,coutKm:s(c.coutKm),note:c.note};
+}
+function submitForm(){
+  const date=$("f-date").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ notice("Choisis une date valide pour la course."); return; }
+  if ($("f-prixRecu").value.trim()===""){ notice("Indique le montant Uber réellement reçu (hors pourboire)."); return; }
+  if ($("f-distanceKm").value.trim()===""||$("f-dureeMin").value.trim()===""){
+    notice("Indique la distance totale et le temps de trajet : sans eux, pas de rentabilité réelle."); return;
+  }
+  const payload={
+    date,
+    prixPropose:$("f-prixPropose").value.trim()===""?null:parseFr($("f-prixPropose").value),
+    prixRecu:parseFr($("f-prixRecu").value),
+    distanceKm:parseFr($("f-distanceKm").value),
+    dureeMin:parseFr($("f-dureeMin").value),
+    attenteRestoMin:parseFr($("f-attenteRestoMin").value),
+    attenteEntreMin:parseFr($("f-attenteEntreMin").value),
+    pourboire:parseFr($("f-pourboire").value),
+    prime:parseFr($("f-prime").value),
+    multiplicateur:parseFr($("f-multiplicateur").value)||1,
+    vehicule:$("f-vehicule").value,
+    coutKm:parseFr($("f-coutKm").value),
+    note:$("f-note").value.trim().slice(0,200),
+  };
+  payload.estimationGrille=estimationGrilleOf(payload.distanceKm,payload.multiplicateur,payload.prime);
+  if (editingId!==null){
+    const old=courses.find(c=>c.id===editingId);
+    courses=courses.map(c=>c.id===editingId?{...c,...payload}:c);
+    if (old&&typeof old.approcheKm==="number") courses=courses.map(c=>c.id===editingId?{...c,approcheKm:old.approcheKm}:c);
+    notice("Course modifiée.");
+  } else {
+    courses.push({id:Date.now(),...payload,
+      approcheKm:Math.abs(payload.distanceKm-distTotal())<0.05?input.approcheKm:null});
+    notice("Course enregistrée. Le radar apprend tes prix réels.");
+  }
+  editingId=null; saveJSON(LS.courses,courses);
+  fillForm(emptyForm()); render();
+}
+
+/* ---------- Réglages ---------- */
+const SET_FIELDS=["pickupFee","dropoffFee","perKmProvince","perKmParis","minCourse","uberFeePct",
+  "cotisPct","cibleHNet","vehicleCostKm","consoL100","usureKm"];
+function fillSettingsForm(src){
+  for (const k of SET_FIELDS) $("s-"+k).value=String(src[k]).replace(".",",");
+  $("s-vehicle").value=src.vehicle;
+  $("s-fuelType").value=src.fuelType;
+  $("s-calibration").checked=!!src.calibrationEnabled;
+}
+function saveSettingsForm(){
+  const next={...settings};
+  for (const k of SET_FIELDS) next[k]=parseFr($("s-"+k).value);
+  next.vehicle=$("s-vehicle").value;
+  next.fuelType=$("s-fuelType").value;
+  next.calibrationEnabled=$("s-calibration").checked;
+  settings=next; saveJSON(LS.settings,settings);
+  input.vehicle=settings.vehicle; input.coutKm=settings.vehicleCostKm;
+  input.fuelType=settings.fuelType; input.consoL100=settings.consoL100; input.usureKm=settings.usureKm;
+  $("coutKm").value=String(input.coutKm).replace(".",",");
+  $("conso").value=String(input.consoL100).replace(".",",");
+  $("usure").value=String(input.usureKm).replace(".",",");
+  const p=fuelPrice(); if (p) $("fuelPrice").value=p.median.toFixed(3).replace(".",",");
+  syncCarCost();
+  notice("Réglages enregistrés. Le radar recalcule avec tes chiffres.");
   render();
 }
 
-/* ---------- Calcul ---------- */
-const VEHICLE_COST = { velo:0.03, velo_elec:0.08, scooter:0.18, voiture:null };
-
-function costPerKm(){
-  if ($("vehicule").value === "voiture"){
-    const prixL = num("fuelPrice", 0);
-    return (num("conso",6) / 100) * prixL + num("usure",0.23);
-  }
-  return num("coutKm", 0.08);
+/* ---------- Carburant automatique Douai ---------- */
+const FUEL_FIELDS={gazole:"gazole_prix",e10:"e10_prix",sp95:"sp95_prix",sp98:"sp98_prix",e85:"e85_prix"};
+async function fetchFuel(){
+  if (fuelBusy) return;
+  fuelBusy=true; fuelError=false; render();
+  try{
+    const params=new URLSearchParams({limit:"100",
+      select:"ville,cp,gazole_prix,e10_prix,sp95_prix,sp98_prix,e85_prix",
+      where:"within_distance(geom, geom'POINT(3.079 50.371)', 8km)"});
+    const res=await fetch("https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?"+params);
+    if (!res.ok) throw new Error(String(res.status));
+    const body=await res.json();
+    const rows=body.results||[];
+    if (!rows.length) throw new Error("aucune station");
+    const prices={};
+    for (const [type,field] of Object.entries(FUEL_FIELDS)){
+      const vals=rows.map(r=>r[field]).filter(v=>typeof v==="number"&&v>0.4&&v<4);
+      prices[type]=vals.length?{median:median(vals),min:Math.min(...vals),max:Math.max(...vals),count:vals.length}:null;
+    }
+    fuel={prices,stations:rows.length,fetchedAt:Date.now()};
+    saveJSON(LS.fuel,fuel);
+    const p=fuelPrice(); if (p) $("fuelPrice").value=p.median.toFixed(3).replace(".",",");
+    syncCarCost();
+  }catch(e){ fuelError=true; }
+  fuelBusy=false; render();
+}
+function maybeFetchFuel(force){
+  const stale=!fuel||!fuel.fetchedAt||Date.now()-fuel.fetchedAt>12*3600*1000;
+  if (force||stale) fetchFuel();
 }
 
-function compute(){
-  const seg = segments();
-  const perKm = parseFloat($("zone").value);
-  const grille = Math.max(num("minCourse",3),
-      num("pickup",2) + num("dropoff",1) + perKm * seg.total) * num("boost",1) + num("prime",0);
-  const propose = $("prixPropose").value.trim() === "" ? null : num("prixPropose");
-  const prix = propose !== null ? propose : grille;
-  const pourboire = num("pourboire");
-  const cycle = num("duree") + num("attResto") + num("attEntre");
-  const coutVeh = costPerKm() * seg.total;
-  const net = prix + pourboire
-    - prix * num("fraisUber",5) / 100
-    - (prix + pourboire) * num("cotis",21.2) / 100
-    - coutVeh;
-  const netH = cycle > 0 ? net / (cycle/60) : 0;
-  const cible = num("cible",10);
-  // Prix Uber minimum pour atteindre la cible nette sur ce cycle
-  const coef = 1 - num("fraisUber",5)/100 - num("cotis",21.2)/100;
-  const prixMin = coef > 0
-    ? (cible * cycle/60 - pourboire * (1 - num("cotis",21.2)/100) + coutVeh) / coef
-    : null;
-  const verdict = netH >= cible ? "go" : netH >= cible * 0.75 ? "limite" : "refuse";
-  return { seg, grille, propose, prix, pourboire, cycle, coutVeh, net, netH, cible, prixMin, verdict };
+/* ---------- Références et sources ---------- */
+const REF_CARDS=[
+  ["4,90 €","prix moyen d'une course Uber Eats en France (2025)"],
+  ["13,7 min","durée moyenne d'une prestation"],
+  ["14,1 min","attente moyenne avant la course suivante"],
+  ["≈ 10,58 €/h","brut sur le cycle complet de 27,8 min, avant cotisations et frais"],
+  ["3 €","minimum garanti par course depuis juin 2025"],
+  ["19 €/h","garantie par heure d'activité depuis sept. 2026, hors attente et pourboires"],
+];
+const SOURCES=[
+  ["Uber France — grille livreur : 2 € + 0,85 €/km + 1 €, frais de service 5 %","https://www.uber.com/fr/en/deliver/basics/earnings/tracking-your-earnings/"],
+  ["Uber — revenu minimal de 3 € par course","https://www.uber.com/fr/fr/newsroom/une-enveloppe-de-2-millions-deuros-pour-renforcer-les-conditions-dactivite-des-livreurs/"],
+  ["Uber Eats France — indicateurs d'activité 2025 (4,90 €, 13,7 min, 14,1 min d'attente)","https://www.uber.com/fr/fr/blog/indicateurs-dactivite-des-plateformes-mentionnes-a-larticle-l-1326-3-du-code-des-transports-pour-lannee-2025/"],
+  ["Garantie 19 €/h d'activité depuis le 1er septembre 2026","https://www.legalplace.fr/guides/deliveroo-ou-uber-eats/"],
+  ["Uber — nouvelle tarification : approche, attente restaurant et demande comptent","https://help.uber.com/fr-FR/driving-and-delivering/article/new-pricing-system-and-minimal-earnings-qa?nodeId=8dc6c5ff-f2df-4c7e-a99d-f4bdbbc4baa6"],
+  ["Prix du carburant — flux officiel des prix à la pompe (stations autour de Douai)","https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records"],
+];
+
+/* ---------- Onglets ---------- */
+function switchTab(tab){
+  for (const t of ["radar","historique","reglages"])
+    $("tab-"+t).classList.toggle("hidden",t!==tab);
+  document.querySelectorAll("nav.tabs button").forEach(b=>{
+    const on=b.dataset.tab===tab;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  window.scrollTo({top:0});
 }
 
 function render(){
-  const r = compute();
-  const { seg } = r;
-  const pctA = seg.total > 0 ? (seg.a / seg.total) * 100 : 50;
-  $("barA").style.width = pctA + "%";
-  $("barB").style.width = (100 - pctA) + "%";
-  $("barA").textContent = pctA > 18 ? "Resto " + km1(seg.a) : "";
-  $("barB").textContent = pctA < 82 ? "Client " + km1(seg.b) : "";
-  $("legA").textContent = km1(seg.a); $("legB").textContent = km1(seg.b);
-  $("badgeA").textContent = seg.badgeA; $("badgeB").textContent = seg.badgeB;
-  if (document.activeElement !== $("distTotal")) $("distTotal").value = seg.total.toFixed(1);
-  $("distRange").value = Math.min(20, seg.total);
-
-  const v = $("verdict");
-  v.className = "verdict " + r.verdict;
-  $("verdictWord").textContent = r.verdict === "go" ? "GO" : r.verdict === "limite" ? "LIMITE" : "REFUSE";
-  $("verdictPerH").textContent = eur2(r.netH) + " / h net réel";
-  $("verdictWhy").textContent =
-    (r.propose !== null
-      ? `Offre de l'appli ${eur(r.propose)} contre ${eur(r.grille)} estimés par la grille. `
-      : `Estimation grille ${eur(r.grille)} (zone ${$("zone").selectedOptions[0].textContent}). `) +
-    `Ta cible : ${eur(r.cible)}/h net.`;
-  $("kPrix").textContent = eur(r.prix);
-  $("kNet").textContent = eur(r.net);
-  $("kCycle").textContent = r.cycle + " min";
-  $("kMin").textContent = r.prixMin !== null ? eur(Math.max(0, r.prixMin)) : "–";
-  saveSettings();
-}
-
-/* ---------- Historique local ---------- */
-function loadHist(){ try { return JSON.parse(localStorage.getItem(LS.hist) || "[]"); } catch { return []; } }
-function saveHist(h){ localStorage.setItem(LS.hist, JSON.stringify(h)); }
-
-function renderHist(){
-  const h = loadHist();
-  const kpis = $("histKpis"), table = $("histTable");
-  if (!h.length){
-    kpis.innerHTML = `<div class="kpi"><div class="v">0</div><div class="k">Course enregistrée</div></div>`;
-    table.classList.add("hidden"); return;
-  }
-  const sum = (f) => h.reduce((a,c)=>a+f(c),0);
-  const totalNet = sum(c=>c.net), totalCycle = sum(c=>c.cycle);
-  kpis.innerHTML = `
-    <div class="kpi"><div class="v">${h.length}</div><div class="k">Courses</div></div>
-    <div class="kpi"><div class="v">${eur(sum(c=>c.recu)/h.length)}</div><div class="k">Prix moyen réel</div></div>
-    <div class="kpi"><div class="v">${eur(totalNet)}</div><div class="k">Net total</div></div>
-    <div class="kpi"><div class="v">${totalCycle>0?eur(totalNet/(totalCycle/60)):"–"}</div><div class="k">Net / h réel</div></div>`;
-  table.classList.remove("hidden");
-  table.querySelector("tbody").innerHTML = h.slice().reverse().map((c,i)=>`
-    <tr><td>${c.date}</td><td>${eur(c.recu)}</td><td>${km1(c.km)}</td><td>${c.cycle} min</td>
-    <td>${eur(c.net)}</td><td>${c.cycle>0?eur(c.net/(c.cycle/60)):"–"}</td>
-    <td><button class="del" data-del="${h.length-1-i}" title="Supprimer" type="button">✕</button></td></tr>`).join("");
-  table.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
-    const hh = loadHist(); hh.splice(parseInt(b.dataset.del,10),1); saveHist(hh); renderHist();
-  }));
-}
-
-$("addCourse").addEventListener("click", () => {
-  const recu = num("prixRecu", NaN);
-  if (!Number.isFinite(recu) || recu <= 0){ $("prixRecu").focus(); return; }
-  const r = compute();
-  const net = recu + r.pourboire - recu * num("fraisUber",5)/100
-    - (recu + r.pourboire) * num("cotis",21.2)/100 - r.coutVeh;
-  const h = loadHist();
-  h.push({ date:new Date().toISOString().slice(0,10), recu, km:r.seg.total,
-           a:r.seg.a, b:r.seg.b, cycle:r.cycle, net });
-  saveHist(h);
-  // Apprendre la répartition réelle pour la prochaine estimation automatique
-  const withSplit = h.filter(c => c.km > 0 && c.a >= 0);
-  if (withSplit.length){
-    splitRatio = withSplit.reduce((acc,c)=>acc + c.a/c.km, 0) / withSplit.length;
-    localStorage.setItem(LS.split, String(splitRatio));
-  }
-  $("prixRecu").value = "";
-  renderHist(); render();
-});
-
-/* ---------- Réglages persistés ---------- */
-const SET_IDS = ["zone","vehicule","coutKm","fuelType","conso","usure","cible","fraisUber","cotis","pickup","dropoff","minCourse"];
-function saveSettings(){
-  const s = {}; SET_IDS.forEach(id => s[id] = $(id).value);
-  localStorage.setItem(LS.set, JSON.stringify(s));
-}
-function loadSettings(){
-  try{
-    const s = JSON.parse(localStorage.getItem(LS.set) || "{}");
-    SET_IDS.forEach(id => { if (s[id] !== undefined) $(id).value = s[id]; });
-  }catch{}
+  const stats=computeStats();
+  const est=computeEstimate(stats);
+  renderRadar(stats,est);
+  renderStats(stats);
+  renderCourses();
 }
 
 /* ---------- Événements ---------- */
-$("modeEst").addEventListener("click", () => setMode("est"));
-$("modeReel").addEventListener("click", () => setMode("reel"));
+function bind(){
+  document.querySelectorAll("nav.tabs button").forEach(b=>
+    b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+  $("prixPropose").addEventListener("input",e=>{ input.prixPropose=e.target.value; render(); });
+  $("prime").addEventListener("input",e=>{ input.prime=clamp(parseFr(e.target.value),0,100); render(); });
+  $("pourboire").addEventListener("input",e=>{ input.pourboire=clamp(parseFr(e.target.value),0,100); render(); });
+  $("coutKm").addEventListener("input",e=>{ input.coutKm=clamp(parseFr(e.target.value),0,3); render(); });
+  $("conso").addEventListener("input",e=>{ input.consoL100=clamp(parseFr(e.target.value),1,30); syncCarCost(); render(); });
+  $("usure").addEventListener("input",e=>{ input.usureKm=clamp(parseFr(e.target.value),0,2); syncCarCost(); render(); });
+  $("fuelPrice").addEventListener("input",()=>{ syncCarCost(); render(); });
+  $("cibleSession").addEventListener("input",render);
+  $("fuelRefresh").addEventListener("click",()=>fetchFuel());
 
-function onTotal(v){
-  totalKm = Math.max(0, v);
-  if (mode === "reel" && reelA !== null && reelB !== null){
-    // Total forcé à la main : on repasse en estimation, les tronçons réels sont abandonnés
-    reelA = reelB = null; $("distA").value = ""; $("distB").value = "";
-  }
-  render();
+  const onTotal=(v)=>{ if (distMode==="estimation") setTotalEstimation(v); else setTotalReelles(v); render(); };
+  $("distRange").addEventListener("input",e=>onTotal(Number(e.target.value)));
+  $("distMinus").addEventListener("click",()=>onTotal(distTotal()-0.1));
+  $("distPlus").addEventListener("click",()=>onTotal(distTotal()+0.1));
+  $("modeEst").addEventListener("click",()=>switchDistMode("estimation"));
+  $("modeReel").addEventListener("click",()=>switchDistMode("reelles"));
+  $("aMinus").addEventListener("click",()=>{ setApprocheReelle(input.approcheKm-0.1); render(); });
+  $("aPlus").addEventListener("click",()=>{ setApprocheReelle(input.approcheKm+0.1); render(); });
+  $("bMinus").addEventListener("click",()=>{ setLivraisonReelle(input.livraisonKm-0.1); render(); });
+  $("bPlus").addEventListener("click",()=>{ setLivraisonReelle(input.livraisonKm+0.1); render(); });
+
+  $("logThis").addEventListener("click",()=>{
+    const stats=computeStats(), est=computeEstimate(stats);
+    editingId=null;
+    fillForm({...emptyForm(),
+      prixPropose:input.prixPropose,
+      prixRecu:String(Math.round(est.prixRetenu*100)/100).replace(".",","),
+      distanceKm:String(Math.round(est.distanceKm*10)/10).replace(".",","),
+      dureeMin:String(input.dureeMin),
+      attenteRestoMin:String(input.attenteRestoMin),
+      attenteEntreMin:String(input.attenteEntreMin),
+      pourboire:String(input.pourboire).replace(".",","),
+      prime:String(input.prime).replace(".",","),
+      multiplicateur:String(input.multiplicateur).replace(".",","),
+      vehicule:input.vehicle,
+      coutKm:String(input.coutKm).replace(".",","),
+    });
+    notice("Course pré-remplie depuis le radar : corrige le montant réellement reçu, puis enregistre.");
+    switchTab("historique");
+  });
+
+  $("f-vehicule").addEventListener("change",e=>{
+    $("f-coutKm").value=String(VEHICLES[e.target.value].costKm).replace(".",",");
+  });
+  $("formSave").addEventListener("click",submitForm);
+  $("formCancel").addEventListener("click",()=>{
+    editingId=null; fillForm(emptyForm()); render();
+  });
+  $("s-vehicle").addEventListener("change",e=>{
+    $("s-vehicleCostKm").value=String(VEHICLES[e.target.value].costKm).replace(".",",");
+  });
+  $("settingsSave").addEventListener("click",saveSettingsForm);
+  $("settingsDefaults").addEventListener("click",()=>{
+    fillSettingsForm({...DEFAULT_SETTINGS,vehicle:settings.vehicle,fuelType:settings.fuelType,
+      calibrationEnabled:settings.calibrationEnabled});
+    notice("Grille officielle restaurée dans le formulaire — pense à enregistrer.");
+  });
 }
-$("distTotal").addEventListener("input", e => onTotal(parseFloat(e.target.value.replace(",",".")) || 0));
-$("distRange").addEventListener("input", e => onTotal(parseFloat(e.target.value) || 0));
-
-$("distA").addEventListener("input", e => {
-  const v = e.target.value.trim() === "" ? null : parseFloat(e.target.value.replace(",","."));
-  reelA = Number.isFinite(v) ? Math.max(0,v) : null; lastEdited = "A"; render();
-});
-$("distB").addEventListener("input", e => {
-  const v = e.target.value.trim() === "" ? null : parseFloat(e.target.value.replace(",","."));
-  reelB = Number.isFinite(v) ? Math.max(0,v) : null; lastEdited = "B"; render();
-});
-
-["prixPropose","duree","attResto","attEntre","boost","prime","pourboire","zone",
- "coutKm","fuelPrice","conso","usure","cible","fraisUber","cotis","pickup","dropoff","minCourse"]
- .forEach(id => $(id).addEventListener("input", render));
-
-$("vehicule").addEventListener("change", () => {
-  const v = $("vehicule").value;
-  $("fuelWrap").classList.toggle("hidden", v !== "voiture");
-  $("coutKmWrap").classList.toggle("hidden", v === "voiture");
-  if (VEHICLE_COST[v] !== null) $("coutKm").value = VEHICLE_COST[v];
-  if (v === "voiture") fetchFuel(false);
-  render();
-});
-$("fuelType").addEventListener("change", () => applyFuelPrice("cache"));
-$("fuelRefresh").addEventListener("click", () => fetchFuel(true));
 
 /* ---------- Démarrage ---------- */
-loadSettings();
-if ($("vehicule").value === "voiture"){
-  $("fuelWrap").classList.remove("hidden");
-  $("coutKmWrap").classList.add("hidden");
-  fetchFuel(false);
-}
-renderHist();
-render();
+(function init(){
+  for (const sel of [$("f-vehicule"),$("s-vehicle")])
+    sel.innerHTML=Object.keys(VEHICLES).map(k=>'<option value="'+k+'">'+VEHICLES[k].label+"</option>").join("");
+  $("s-fuelType").innerHTML=Object.keys(FUEL_LABELS).map(k=>'<option value="'+k+'">'+FUEL_LABELS[k]+"</option>").join("");
+  $("refGrid").innerHTML=REF_CARDS.map(c=>'<div class="refcard"><div class="v cond">'+c[0]+'</div><div class="k">'+c[1]+"</div></div>").join("");
+  const srcHtml=SOURCES.map(s=>'<li><a href="'+s[1]+'" target="_blank" rel="noreferrer">'+esc(s[0])+"</a></li>").join("");
+  $("sources1").innerHTML=srcHtml; $("sources2").innerHTML=srcHtml;
+  buildSliders();
+  $("coutKm").value=String(input.coutKm).replace(".",",");
+  $("conso").value=String(input.consoL100).replace(".",",");
+  $("usure").value=String(input.usureKm).replace(".",",");
+  const p=fuelPrice(); if (p) $("fuelPrice").value=p.median.toFixed(3).replace(".",",");
+  syncCarCost();
+  fillForm(emptyForm());
+  fillSettingsForm(settings);
+  bind();
+  render();
+  maybeFetchFuel(false);
+})();
 </script>
 </body>
 </html>

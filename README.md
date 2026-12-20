@@ -36,13 +36,16 @@ Une version statique autonome du radar vit dans [`docs/index.html`](docs/index.h
 (source : branche `main`, dossier `/docs`) à l'adresse :
 **https://nyxover.github.io/radar-courses-uber-eats/**
 
-Même logique que l'espace Muse, sans serveur : barre de distance totale avec répartition automatique
-approche restaurant / livraison client puis distances réelles recalculées, zone province à 0,85 €/km,
-grille Uber 2 € + 0,85 €/km + 1 € (minimum 3 €), verdict GO / LIMITE / REFUSE en net par heure,
-carburant automatique via l'API publique officielle data.economie.gouv.fr (médiane des stations à moins
-de 8 km de Douai, prix modifiable à la main en cas d'échec), et historique des courses conservé dans le
-navigateur (localStorage), qui apprend aussi ta répartition approche / livraison. Aucune donnée ne quitte
-le navigateur.
+À parité avec l'espace Muse, sans serveur : mêmes trois onglets **Radar / Historique / Réglages**,
+même verdict GO / LIMITE / REFUSE avec balayage radar, détail du calcul ligne par ligne, objectif de
+session, prix moyen actuel de référence et sources. Barre de distance totale avec répartition
+automatique approche restaurant / livraison client puis distances réelles recalculées, zone province à
+0,85 €/km, grille Uber 2 € + 0,85 €/km + 1 € (minimum 3 €), carburant automatique via l'API publique
+officielle data.economie.gouv.fr (médiane des stations à moins de 8 km de Douai, prix modifiable à la
+main en cas d'échec). Historique complet des courses (ajout, modification, suppression), prix moyen
+réel, net par heure, graphique du net par jour et calibration des estimations sur tes vraies courses :
+tout vit dans le navigateur (localStorage), qui apprend aussi ta répartition approche / livraison.
+Aucune donnée ne quitte le navigateur, aucun compte nécessaire.
 
 ## Structure du projet
 
