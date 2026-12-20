@@ -1,0 +1,16 @@
+node_modules/
+app.db
+app.db-shm
+app.db-wal
+*.tsbuildinfo*
+client/dist/
+client/dist-cvm/
+server/dist/
+.space-build/
+.space-build-cvm/
+.harness/
+audits/
+.env
+.env.*
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*

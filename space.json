@@ -1,0 +1,8 @@
+{
+  "description": "Un radar pour livreurs Uber Eats qui estime le prix et la rentabilité réelle d'une course selon distance, temps, attente, pourboire et coûts du véhicule, avec historique des courses.",
+  "entry": "client/dist/index.html",
+  "name": "Radar courses Uber Eats",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "radar-courses-uber-eats"
+}
