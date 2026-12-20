@@ -54,6 +54,10 @@ Application TypeScript construite comme un espace Muse :
 - `drizzle/` — migrations SQL
 - `space.json` — métadonnées de l'espace
 
+## Soutien
+
+Si le radar t'aide à refuser les courses qui ne paient pas, tu peux soutenir son auteur sur Ko-fi : https://ko-fi.com/nyxover
+
 ## Sources
 
 - Grille tarifaire : [Uber France, suivi des revenus livreurs](https://www.uber.com/fr/en/deliver/basics/earnings/tracking-your-earnings/)
