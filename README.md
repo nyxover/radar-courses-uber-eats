@@ -30,6 +30,20 @@ La zone est réglée sur **Province** par défaut (0,85 €/km).
 - Les chiffres de référence (grille, prix moyen, cotisations) sont datés, sourcés dans l'appli et modifiables, car Uber et la réglementation peuvent les faire évoluer.
 - L'historique démarre vide : il ne contient que les courses que tu enregistres toi-même.
 
+## Version GitHub Pages
+
+Une version statique autonome du radar vit dans [`docs/index.html`](docs/index.html), destinée à GitHub Pages
+(source : branche `main`, dossier `/docs`) à l'adresse :
+**https://nyxover.github.io/radar-courses-uber-eats/**
+
+Même logique que l'espace Muse, sans serveur : barre de distance totale avec répartition automatique
+approche restaurant / livraison client puis distances réelles recalculées, zone province à 0,85 €/km,
+grille Uber 2 € + 0,85 €/km + 1 € (minimum 3 €), verdict GO / LIMITE / REFUSE en net par heure,
+carburant automatique via l'API publique officielle data.economie.gouv.fr (médiane des stations à moins
+de 8 km de Douai, prix modifiable à la main en cas d'échec), et historique des courses conservé dans le
+navigateur (localStorage), qui apprend aussi ta répartition approche / livraison. Aucune donnée ne quitte
+le navigateur.
+
 ## Structure du projet
 
 Application TypeScript construite comme un espace Muse :
